@@ -20,7 +20,11 @@ export const Media: CollectionConfig = {
       //required: true,
     },
   ],
-  upload: true,
+  upload: {
+    // No `position`, so Payload crops around the focal point set in the admin.
+    imageSizes: [{ name: "card", width: 800, height: 600 }],
+    adminThumbnail: "card",
+  },
   hooks: contentInvalidationHooks(
     [CONTENT_CACHE_TAGS.events],
     ["/", "/events", "/calendar"],
