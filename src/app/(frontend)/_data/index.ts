@@ -47,6 +47,17 @@ function withDevImageUrl(event: Event): Event {
         ? {
             ...event.image,
             url: new URL(event.image.url, DEV_CONTENT_ORIGIN).toString(),
+            ...(event.image.sizes?.card?.url && {
+              sizes: {
+                card: {
+                  ...event.image.sizes.card,
+                  url: new URL(
+                    event.image.sizes.card.url,
+                    DEV_CONTENT_ORIGIN,
+                  ).toString(),
+                },
+              },
+            }),
           }
         : event.image,
   }

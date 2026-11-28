@@ -14,13 +14,15 @@ export const EventImageWithLoader = ({
   alt, 
   width, 
   height, 
-  className 
+  className,
+  objectPosition,
 }: {
   src: string
   alt: string
   width: number
   height: number
   className: string
+  objectPosition?: string
 }) => {
   const [isLoading, setIsLoading] = useState(true)
 
@@ -32,6 +34,7 @@ export const EventImageWithLoader = ({
         alt={alt}
         width={width}
         height={height}
+        style={{ objectPosition }}
         className={cn(
           className,
           'transition-opacity duration-300 object-cover',
@@ -55,13 +58,15 @@ const CompactLoader = () => (
     alt, 
     width, 
     height, 
-    className 
+    className,
+    objectPosition,
   }: {
     src: string
     alt: string
     width: number
     height: number
     className: string
+    objectPosition?: string
   }) => {
     const [isLoading, setIsLoading] = useState(true)
   
@@ -73,6 +78,7 @@ const CompactLoader = () => (
           alt={alt}
           width={width}
           height={height}
+          style={{ objectPosition }}
           className={cn(
             className,
             'transition-opacity duration-300 object-cover',

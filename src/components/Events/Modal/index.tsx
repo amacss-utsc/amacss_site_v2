@@ -4,6 +4,7 @@ import {
   EventDate,
   EventDescription,
   EventRegisterButton,
+  focalPosition,
   getEventImage,
   getRegistrationHref,
 } from "@/components/Events/Details"
@@ -155,6 +156,7 @@ export const EventModal = () => {
           alt={alt || focusedEvent.title}
           width={width}
           height={height}
+          style={{ objectPosition: focalPosition(im) }}
           className="w-full min-h-[40%] max-h-[40%] lg:h-full lg:max-h-full lg:min-h-full lg:min-w-[55%] object-cover bg-gray-70"
         />
         <div className="bg-gray-80 flex-grow px-5 pt-6 overflow-hidden flex flex-col relative lg:w-full ">

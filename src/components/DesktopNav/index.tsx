@@ -9,7 +9,7 @@ import Logo from "../svg/Logo"
 import { colors } from "@/utilities/colors"
 import { PaginatedDocs } from "payload"
 import { useStateContext } from "@/providers/State"
-import { Event, Media } from "@/payload-types"
+import { Event } from "@/payload-types"
 import { cn } from "@/utilities/cn"
 import { NavLink } from "@/utilities/tailwindShared"
 import Linkificator from "../svg/Linkificator"
@@ -22,6 +22,7 @@ import Login from "../svg/Login"
 import { useAuth } from "@/providers/Auth"
 import User from "../svg/User"
 import { CompactEventImageWithLoader } from "../Events/ImageLoader"
+import { getCardImage, getEventImage } from "../Events/Details/utils"
 import { EventRibbon } from "../Events/EventRibbon"
 
 type Props = {
@@ -97,19 +98,11 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
               className="ticker"
             >
               {e.map((ev, j) => {
-                const img: Media | null =
-                  typeof ev.image !== "number" &&
-                  ev.image != null &&
-                  "url" in ev.image &&
-                  ev.image.url
-                    ? ev.image
-                    : null
-
+                const img = getEventImage(ev)
                 if (img === null) return null
 
-                const { url, alt, width, height } = img
-
-                if (!url || width == null || height == null) return null
+                const { url, width, height, objectPosition } = getCardImage(img)
+                const alt = img.alt
 
                 return (
                   <SplideSlide key={j}>
@@ -120,6 +113,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
                         alt={alt ?? ""}
                         width={width}
                         height={height}
+                        objectPosition={objectPosition}
                         className="w-[218px] max-w-[218px] h-[189px] object-cover"
                       />
                       <div className="flex flex-col h-full px-2.5 py-1.5">
