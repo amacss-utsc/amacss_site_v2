@@ -1,4 +1,3 @@
-import { Event } from "@/payload-types"
 import {
   eachDayOfInterval,
   endOfMonth,
@@ -9,35 +8,17 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns"
+import type { CalendarItem } from "./items"
+
+export { CLUB_TIME_ZONE, formatEventTime, zonedDayKey } from "./items"
 
 export const MONTH_PARAM_FORMAT = "yyyy-MM"
 const DAY_KEY_FORMAT = "yyyy-MM-dd"
 
-// Events are stored as instants, but a calendar is about calendar days. Keying
-// them off the viewer's locale would put an 8pm event on different days on the
-// server (UTC) and in the browser, which hydrates as a mismatch - so every day
-// key is resolved in the club's own timezone instead.
-export const CLUB_TIME_ZONE = "America/Toronto"
-
-// A single bad `endDate` shouldn't be able to paint every cell in the grid.
+// A single bad end date shouldn't be able to paint every cell in the grid.
 const MAX_EVENT_SPAN_DAYS = 60
 
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-
-const zonedDayFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: CLUB_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-})
-
-/** Day key for an instant, resolved in the club's timezone. */
-export const zonedDayKey = (d: Date): string => {
-  const parts = zonedDayFormatter.formatToParts(d)
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
-
-  return `${get("year")}-${get("month")}-${get("day")}`
-}
 
 /** Day key for a grid cell, which is already a local midnight. */
 export const dayKey = (d: Date): string => format(d, DAY_KEY_FORMAT)
@@ -65,50 +46,39 @@ export const monthGridDays = (month: Date): Date[] => {
   return eachDayOfInterval({ start: gridStart, end: gridEnd })
 }
 
-const compareEvents = (a: Event, b: Event) => {
-  const d = new Date(a.date).getTime() - new Date(b.date).getTime()
+const compareItems = (a: CalendarItem, b: CalendarItem) => {
+  const d = new Date(a.start).getTime() - new Date(b.start).getTime()
 
   return d !== 0 ? d : a.title.localeCompare(b.title)
 }
 
-/** Multi-day events get an entry on every day they cover. */
-export const groupEventsByDay = (events: Event[]): Map<string, Event[]> => {
-  const map = new Map<string, Event[]>()
+/** Multi-day items get an entry on every day they cover. */
+export const groupEventsByDay = (
+  items: CalendarItem[],
+): Map<string, CalendarItem[]> => {
+  const map = new Map<string, CalendarItem[]>()
 
-  for (const event of events) {
-    const start = new Date(event.date)
+  for (const item of items) {
+    const start = dayFromKey(item.startDay)
+    const end = dayFromKey(item.endDay)
 
     if (!isValid(start)) continue
 
-    const rawEnd = event.endDate ? new Date(event.endDate) : start
-    const end = isValid(rawEnd) && rawEnd > start ? rawEnd : start
-
     const days = eachDayOfInterval({
-      start: dayFromKey(zonedDayKey(start)),
-      end: dayFromKey(zonedDayKey(end)),
+      start,
+      end: isValid(end) && end > start ? end : start,
     }).slice(0, MAX_EVENT_SPAN_DAYS)
 
     for (const day of days) {
       const key = dayKey(day)
       const existing = map.get(key)
 
-      if (existing) existing.push(event)
-      else map.set(key, [event])
+      if (existing) existing.push(item)
+      else map.set(key, [item])
     }
   }
 
-  for (const list of map.values()) list.sort(compareEvents)
+  for (const list of map.values()) list.sort(compareItems)
 
   return map
-}
-
-// `startTime` / `endTime` are free text, and a date-only event sits at midnight,
-// so fall back to showing nothing rather than a meaningless "12:00 AM".
-export const formatEventTime = (event: Event): string | null => {
-  const start = event.startTime?.trim()
-  const end = event.endTime?.trim()
-
-  if (start && end) return `${start} - ${end}`
-
-  return start || end || null
 }
