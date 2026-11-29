@@ -19,7 +19,7 @@ const PAGE_SIZE = 250
 const MAX_PAGES = 4
 
 const EVENT_FIELDS =
-  "nextPageToken,items(id,status,summary,description,location,htmlLink,visibility,eventType,start,end)"
+  "nextPageToken,items(id,status,summary,description,location,visibility,eventType,start,end)"
 
 type GoogleCalendarConfig = {
   calendarId: string

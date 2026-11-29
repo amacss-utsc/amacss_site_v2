@@ -5,7 +5,7 @@ import Filter from "@/components/svg/Filter"
 import { useStateContext } from "@/providers/State"
 import { cn } from "@/utilities/cn"
 import { addMonths, format, isSameMonth } from "date-fns"
-import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { FC, useEffect, useMemo, useState } from "react"
 import type { CalendarItem } from "../items"
@@ -335,18 +335,6 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                     ) : (
                       <div className="w-full rounded-xl border border-l-2 border-gray-50 border-l-emerald-400 bg-gray-80 p-3 text-left lg:bg-gray-90">
                         {details}
-
-                        {ev.externalUrl && (
-                          <a
-                            href={ev.externalUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase text-gray-10 transition-colors hover:text-white"
-                          >
-                            Open in Google Calendar
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
                       </div>
                     )}
                   </li>

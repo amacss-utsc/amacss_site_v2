@@ -58,7 +58,6 @@ export type CalendarItem = {
   tags: string[]
   /** Payload event id this Google entry points at, if its description links one. */
   linkedEventId: number | null
-  externalUrl: string | null
 }
 
 // `startTime` / `endTime` are free text, and a date-only event sits at midnight,
@@ -95,7 +94,6 @@ export const fromPayloadEvent = (event: Event): CalendarItem | null => {
       .filter((t): t is EventTag => typeof t !== "number")
       .map((t) => t.eventTag),
     linkedEventId: null,
-    externalUrl: null,
   }
 }
 
@@ -106,7 +104,6 @@ export type GoogleCalendarEvent = {
   summary?: string
   description?: string
   location?: string
-  htmlLink?: string
   visibility?: string
   eventType?: string
   start?: { date?: string; dateTime?: string }
@@ -149,23 +146,6 @@ export const htmlToText = (html: string): string =>
     })
     .replace(/\s+/g, " ")
     .trim()
-
-/** Only links back to Google Calendar itself are trusted from event data. */
-export const safeGoogleLink = (value?: string): string | null => {
-  if (!value) return null
-
-  try {
-    const url = new URL(value)
-    const host = url.hostname.toLowerCase()
-
-    return url.protocol === "https:" &&
-      (host === "google.com" || host.endsWith(".google.com"))
-      ? url.toString()
-      : null
-  } catch {
-    return null
-  }
-}
 
 const EVENT_LINK_PATTERN = /amacss\.org\/events\/(\d+)/i
 const MAX_SUMMARY_LENGTH = 300
@@ -235,7 +215,6 @@ export const fromGoogleEvent = (
     location: e.location?.trim() || null,
     tags: [],
     linkedEventId: linked ? Number(linked[1]) : null,
-    externalUrl: safeGoogleLink(e.htmlLink),
   }
 }
 

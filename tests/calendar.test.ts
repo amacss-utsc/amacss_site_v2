@@ -5,7 +5,6 @@ import {
   fromPayloadEvent,
   htmlToText,
   mergeCalendarItems,
-  safeGoogleLink,
   type CalendarItem,
 } from "../src/components/Calendar/items.ts"
 import {
@@ -18,7 +17,6 @@ const google = (overrides: Record<string, unknown> = {}) => ({
   id: "abc",
   status: "confirmed",
   summary: "Study Night",
-  htmlLink: "https://www.google.com/calendar/event?eid=abc",
   start: { dateTime: "2026-12-05T18:00:00-05:00" },
   end: { dateTime: "2026-12-05T20:00:00-05:00" },
   ...overrides,
@@ -85,25 +83,6 @@ test("descriptions are flattened to plain text", () => {
     fromGoogleEvent(google({ description: "<p>Hi</p><p>there</p>" })),
   )
   assert.equal(e.summary, "Hi there")
-})
-
-test("only https Google links are kept", () => {
-  assert.ok(safeGoogleLink("https://www.google.com/calendar/event?eid=abc"))
-  for (const bad of [
-    "javascript:alert(1)",
-    "http://www.google.com/calendar/event",
-    "https://google.com.evil.example/x",
-    "https://evil.example/google.com",
-    "not a url",
-    undefined,
-  ])
-    assert.equal(safeGoogleLink(bad), null)
-
-  assert.equal(
-    item(fromGoogleEvent(google({ htmlLink: "https://evil.example/" })))
-      .externalUrl,
-    null,
-  )
 })
 
 test("cancelled, private and non-default events are skipped", () => {
