@@ -62,11 +62,12 @@ For a production build locally, run `pnpm local-build` followed by `pnpm start`.
   Photos belong in `public/static/images/team/`. Deploy to publish changes.
 - Team collections are no longer registered in Payload. Their old database tables
   are empty and retained with the historical migrations.
-- Public event lists, sidebar events, calendar queries, resources, tags, and the
-  public leaderboard use a 24-hour cache. Refresh is triggered by a request after
-  expiry, rather than at a fixed daily time.
-- Payload creates, edits, and deletes invalidate the relevant content caches.
-  Changes to event tags, ribbons, or media also invalidate cached events.
+- Public event lists, details, sidebar events, calendar queries, and event tags
+  use on-demand revalidation. Payload creates, edits, and deletes invalidate
+  the relevant caches. Changes to event tags, ribbons, or media also invalidate
+  cached events.
+- Resources, resource tags, and the public leaderboard use a 24-hour cache.
+  Payload changes also invalidate cached resources and resource tags.
 - Private account and registration data are not shared-cache entries. Signed-in
   members' personal leaderboard points and rank are read live.
 - Events remain pinned through their final calendar day in Toronto. Display logic

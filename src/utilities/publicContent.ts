@@ -5,7 +5,7 @@ import { unstable_cache } from "next/cache"
 import { CONTENT_CACHE_SECONDS, CONTENT_CACHE_TAGS } from "./contentCacheTags"
 
 const eventCacheOptions = {
-  revalidate: CONTENT_CACHE_SECONDS,
+  revalidate: false as const,
   tags: [CONTENT_CACHE_TAGS.events],
 }
 
@@ -26,7 +26,7 @@ const queryEvents = cache(
         overrideAccess: false,
       })
     },
-    ["public-events-v1"],
+    ["public-events-v2"],
     eventCacheOptions,
   ),
 )
@@ -70,7 +70,7 @@ export const getPublicEvent = cache(
         throw error
       }
     },
-    ["public-event-v1"],
+    ["public-event-v2"],
     eventCacheOptions,
   ),
 )
@@ -87,8 +87,8 @@ export const getPublicEventTags = cache(
       })
       return result.docs.map((tag) => tag.eventTag)
     },
-    ["public-event-tags-v1"],
-    { revalidate: CONTENT_CACHE_SECONDS, tags: [CONTENT_CACHE_TAGS.eventTags] },
+    ["public-event-tags-v2"],
+    { revalidate: false, tags: [CONTENT_CACHE_TAGS.eventTags] },
   ),
 )
 
