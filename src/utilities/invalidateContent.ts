@@ -21,6 +21,10 @@ export function contentInvalidationHooks<Document>(
       })
     }
 
+  // covers creates, edits, deletes, and the daily past-ribbon update.
+  const invalidate = ({ doc }: { doc: unknown }) => {
+    tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
+    paths.forEach((path) => revalidatePath(path))
     return doc
   }
 

@@ -1,3 +1,5 @@
+import * as migration_20261112_000000_payload_security_upgrade from "./20261112_000000_payload_security_upgrade"
+import * as migration_20261112_000001_s3_media_object_key from "./20261112_000001_s3_media_object_key"
 import * as migration_20250104_222122_initial_collections from "./20250104_222122_initial_collections"
 import * as migration_20250108_230907_club_members from "./20250108_230907_club_members"
 import * as migration_20250121_010901_additional_fields from "./20250121_010901_additional_fields"
@@ -16,6 +18,7 @@ import * as migration_20260919_000001_registration_email from "./20260919_000001
 import * as migration_20260919_151638_add_is_current_to_teams from "./20260919_151638_add_is_current_to_teams"
 import * as migration_20260920_000000_event_points from "./20260920_000000_event_points"
 import * as migration_20261112_000000_event_checkin_config from "./20261112_000000_event_checkin_config"
+import * as migration_20261117_000000_add_past_ribbon_tag from "./20261117_000000_add_past_ribbon_tag"
 
 export const migrations = [
   {
@@ -104,8 +107,23 @@ export const migrations = [
     name: "20260920_000000_event_points",
   },
   {
+    up: migration_20261112_000000_payload_security_upgrade.up,
+    down: migration_20261112_000000_payload_security_upgrade.down,
+    name: "20261112_000000_payload_security_upgrade",
+  },
+  {
+    up: migration_20261112_000001_s3_media_object_key.up,
+    down: migration_20261112_000001_s3_media_object_key.down,
+    name: "20261112_000001_s3_media_object_key",
+  },
+  {
     up: migration_20261112_000000_event_checkin_config.up,
     down: migration_20261112_000000_event_checkin_config.down,
     name: "20261112_000000_event_checkin_config",
+  },
+  {
+    up: migration_20261117_000000_add_past_ribbon_tag.up,
+    down: migration_20261117_000000_add_past_ribbon_tag.down,
+    name: "20261117_000000_add_past_ribbon_tag",
   },
 ]
