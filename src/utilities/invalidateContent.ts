@@ -11,7 +11,7 @@ export function contentInvalidationHooks<Document>(
   // never turn an otherwise successful admin save into a 500 response.
   const invalidate = ({ doc, req }: { doc: Document; req: PayloadRequest }) => {
     try {
-      tags.forEach((tag) => revalidateTag(tag))
+      tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
       const pathsToRevalidate = typeof paths === "function" ? paths(doc) : paths
       pathsToRevalidate.forEach((path) => revalidatePath(path))
     } catch (error) {
@@ -21,10 +21,6 @@ export function contentInvalidationHooks<Document>(
       })
     }
 
-  // covers creates, edits, deletes, and the daily past-ribbon update.
-  const invalidate = ({ doc }: { doc: unknown }) => {
-    tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
-    paths.forEach((path) => revalidatePath(path))
     return doc
   }
 
