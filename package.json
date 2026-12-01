@@ -109,6 +109,8 @@
       "katex": "^0.19.1",
       "postcss-selector-parser@6": "^6.1.5",
       "minimatch@>=7 <11": "^11.0.1",
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0",
+      "ws@>=8.0.0 <8.23.0": "^8.23.0",
       "@esbuild-kit/core-utils>esbuild": "^0.28.2"
     },
     "patchedDependencies": {
