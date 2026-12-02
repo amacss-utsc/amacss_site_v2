@@ -317,6 +317,7 @@ export const Events: CollectionConfig = {
 
         const pastTag = await req.payload.find({
           collection: "ribbon-tag",
+          req,
           where: { ribbonTag: { equals: "PAST" } },
           limit: 1,
           depth: 0,
