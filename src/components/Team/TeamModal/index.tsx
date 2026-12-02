@@ -70,7 +70,9 @@ function MemberRow({ member }: { member: TeamMember }) {
   const hasLinks = member.linkedin || member.github || member.webpage
   return (
     <li className="flex flex-col gap-4 sm:flex-row sm:gap-8">
-      <div className="relative aspect-square w-32 shrink-0 overflow-hidden bg-gray-60 sm:w-[168px]">
+      {/* A fixed square, like the original team tiles: in a flex row,
+          aspect-ratio alone lets the photo stretch to the bio's height. */}
+      <div className="relative h-32 w-32 shrink-0 self-start overflow-hidden rounded-[16px] bg-gray-60 sm:h-[168px] sm:w-[168px] sm:rounded-[21px]">
         <Image
           src={member.photo.src}
           alt={member.photo.alt}
