@@ -16,22 +16,12 @@ export const getEventImage = (event: Event): EventImageData | null => {
 export const focalPosition = (image: Media): string =>
   `${image.focalX ?? 50}% ${image.focalY ?? 50}%`
 
-// Prefer the server-cropped 4:3 "card" size; uploads made before it existed fall back to the original.
+// Prefer the smaller "card" copy; uploads made before it existed fall back to the original.
 export const getCardImage = (image: EventImageData) => {
   const card = image.sizes?.card
   if (card?.url && card.width && card.height)
-    return {
-      url: card.url,
-      width: card.width,
-      height: card.height,
-      objectPosition: undefined,
-    }
-  return {
-    url: image.url,
-    width: image.width,
-    height: image.height,
-    objectPosition: focalPosition(image),
-  }
+    return { url: card.url, width: card.width, height: card.height }
+  return { url: image.url, width: image.width, height: image.height }
 }
 
 export const getEventTags = (event: Event): EventTag[] =>

@@ -69,7 +69,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
             const img = getEventImage(ev)
             if (img === null) return null
 
-            const { url, width, height, objectPosition } = getCardImage(img)
+            const { url, width, height } = getCardImage(img)
             const alt = img.alt
 
             return (
@@ -88,8 +88,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
                   alt={alt ?? ""}
                   width={width}
                   height={height}
-                  objectPosition={objectPosition}
-                  className="w-full h-[300px] object-cover lg:group-hover:scale-[102%] transition-all duration-300"
+                  className="w-full h-[300px] lg:group-hover:scale-[102%] transition-all duration-300"
                 />
                 </div>
                 <div className="flex flex-col h-full px-2.5 py-1.5">

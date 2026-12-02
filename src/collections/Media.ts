@@ -21,8 +21,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // No `position`, so Payload crops around the focal point set in the admin.
-    imageSizes: [{ name: "card", width: 800, height: 600 }],
+    // Fit inside 800x600 without cropping, so posters keep all their text.
+    imageSizes: [{ name: "card", width: 800, height: 600, fit: "inside" }],
     adminThumbnail: "card",
   },
   hooks: contentInvalidationHooks(

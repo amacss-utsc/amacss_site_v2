@@ -101,7 +101,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
                 const img = getEventImage(ev)
                 if (img === null) return null
 
-                const { url, width, height, objectPosition } = getCardImage(img)
+                const { url, width, height } = getCardImage(img)
                 const alt = img.alt
 
                 return (
@@ -113,8 +113,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
                         alt={alt ?? ""}
                         width={width}
                         height={height}
-                        objectPosition={objectPosition}
-                        className="w-[218px] max-w-[218px] h-[189px] object-cover"
+                        className="w-[218px] max-w-[218px] h-[189px]"
                       />
                       <div className="flex flex-col h-full px-2.5 py-1.5">
                         <h2 className="font-bold text-gray-90">{ev.title}</h2>
