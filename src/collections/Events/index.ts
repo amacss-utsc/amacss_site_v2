@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload"
+import type { Event } from "@/payload-types"
 
 import { authenticated } from "../../access/authenticated"
 import { authenticatedOrPublished } from "../../access/authenticatedOrPublished"
@@ -295,9 +296,17 @@ export const Events: CollectionConfig = {
     },
   ],
   hooks: {
-    ...contentInvalidationHooks(
+    ...contentInvalidationHooks<Pick<Event, "id">>(
       [CONTENT_CACHE_TAGS.events],
-      ["/", "/events", "/calendar", "/team", "/resources"],
+      ({ id }) => [
+        "/",
+        "/events",
+        "/calendar",
+        "/team",
+        "/resources",
+        `/events/${id}`,
+        `/register/event/${id}`,
+      ],
     ),
     beforeChange: [
       async ({ data, originalDoc, req }) => {
