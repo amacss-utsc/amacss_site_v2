@@ -71,8 +71,9 @@ function MemberRow({ member }: { member: TeamMember }) {
   return (
     <li className="flex flex-col gap-4 sm:flex-row sm:gap-8">
       {/* A fixed square, like the original team tiles: in a flex row,
-          aspect-ratio alone lets the photo stretch to the bio's height. */}
-      <div className="relative h-32 w-32 shrink-0 self-start overflow-hidden rounded-[16px] bg-gray-60 sm:h-[168px] sm:w-[168px] sm:rounded-[21px]">
+          aspect-ratio alone lets the photo stretch to the bio's height.
+          Beside the text it is centred on it, whatever the bio's length. */}
+      <div className="relative h-32 w-32 shrink-0 self-start overflow-hidden rounded-[16px] bg-gray-60 sm:h-[168px] sm:w-[168px] sm:self-center sm:rounded-[21px]">
         <Image
           src={member.photo.src}
           alt={member.photo.alt}
@@ -81,7 +82,7 @@ function MemberRow({ member }: { member: TeamMember }) {
           className="object-cover"
         />
       </div>
-      <div className="min-w-0 sm:pt-4">
+      <div className="min-w-0">
         <h3 className="text-lg font-semibold sm:text-xl">
           {member.name}
           <span className="px-1.5">|</span>
