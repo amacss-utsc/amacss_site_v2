@@ -41,6 +41,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm test:security
+      - run: pnpm test:calendar
       # deepmerge's one low advisory is locally patched and covered above.
       - run: pnpm audit --audit-level moderate
       # Reproduce Supabase's initial API grants so migration tests verify revokes.

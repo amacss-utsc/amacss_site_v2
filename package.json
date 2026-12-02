@@ -25,7 +25,8 @@
     "test:security": "node --experimental-strip-types --test --test-isolation=none tests/security.test.ts",
     "typecheck": "tsc --noEmit",
     "test:security:integration": "cross-env NODE_ENV=production payload run tests/payload-security.integration.ts",
-    "migrate:status": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload migrate:status"
+    "migrate:status": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload migrate:status",
+    "test:calendar": "node --experimental-strip-types --test --test-isolation=none tests/calendar.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1167.0",

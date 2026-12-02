@@ -9,6 +9,8 @@ import {
   getPublicResources,
   getPublicResourceTags,
 } from "@/utilities/publicContent"
+import { getGoogleCalendarEvents } from "@/utilities/googleCalendar"
+import { CalendarItem, fromGoogleEvent } from "@/components/Calendar/items"
 
 const DEV_CONTENT_ORIGIN = "https://www.amacss.org"
 
@@ -163,6 +165,35 @@ export const FetchEventsInRange = async ({
         code: 500,
         message: "Failed to fetch events for the requested range",
       },
+    }
+  }
+}
+
+type FetchGoogleCalendarItemsType = {
+  items: CalendarItem[] | null
+  error: DataError
+}
+
+export const FetchGoogleCalendarItems = async ({
+  start,
+  end,
+}: FetchEventsInRangeArgs): Promise<FetchGoogleCalendarItemsType> => {
+  try {
+    const events = await getGoogleCalendarEvents(
+      start.toISOString(),
+      end.toISOString(),
+    )
+    return {
+      items: events
+        .map(fromGoogleEvent)
+        .filter((item): item is CalendarItem => item !== null),
+      error: null,
+    }
+  } catch (error) {
+    console.error("FetchGoogleCalendarItems error:", error)
+    return {
+      items: null,
+      error: { code: 502, message: "Failed to fetch Google Calendar events" },
     }
   }
 }

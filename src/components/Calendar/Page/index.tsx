@@ -1,20 +1,19 @@
 "use client"
 
-import { matchesEventFilters } from "@/components/Events/matchesEventFilters"
+import { matchesDateAndTags } from "@/components/Events/matchesEventFilters"
 import Filter from "@/components/svg/Filter"
-import { Event, EventTag } from "@/payload-types"
 import { useStateContext } from "@/providers/State"
 import { cn } from "@/utilities/cn"
 import { addMonths, format, isSameMonth } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { FC, useEffect, useMemo, useState } from "react"
+import type { CalendarItem } from "../items"
 import {
   MONTH_PARAM_FORMAT,
   WEEKDAYS,
   dayFromKey,
   dayKey,
-  formatEventTime,
   groupEventsByDay,
   monthGridDays,
   parseMonthParam,
@@ -22,7 +21,7 @@ import {
 } from "../utils"
 
 type CalendarPageProps = {
-  events: Event[]
+  events: CalendarItem[]
   month: string
 }
 
@@ -32,11 +31,12 @@ const monthHref = (month: Date) =>
   `/calendar?m=${format(month, MONTH_PARAM_FORMAT)}`
 
 // Carries the month along so the event page's "Back" lands on the same view.
-const eventHref = (event: Event, month: string) =>
-  `/events/${event.id}?from=calendar&m=${month}`
+const eventHref = (eventId: number, month: string) =>
+  `/events/${eventId}?from=calendar&m=${month}`
 
-const tagsOf = (event: Event): EventTag[] =>
-  event.eventTag.filter((t): t is EventTag => typeof t !== "number")
+// Google Calendar entries have no page on the site, so they are told apart by
+// colour and open in the side panel instead.
+const isGoogle = (item: CalendarItem) => item.source === "google"
 
 export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
   const { setFilterOpen, tags, tagsIndices, startDate, endDate } =
@@ -47,8 +47,13 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
 
   const filteredEvents = useMemo(
     () =>
-      events.filter((event) =>
-        matchesEventFilters(event, { tags, tagsIndices, startDate, endDate }),
+      events.filter((item) =>
+        matchesDateAndTags(new Date(item.start), item.tags, {
+          tags,
+          tagsIndices,
+          startDate,
+          endDate,
+        }),
       ),
     [events, tags, tagsIndices, startDate, endDate],
   )
@@ -78,6 +83,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
 
   const activeDay = dayFromKey(activeKey)
   const activeEvents = byDay.get(activeKey) ?? []
+  const hasGoogleEvents = events.some(isGoogle)
 
   return (
     <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full lg:rounded-tl-[32px] overflow-x-hidden">
@@ -127,6 +133,19 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
           </Link>
         </div>
       </header>
+
+      {hasGoogleEvents && (
+        <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase text-gray-10">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-blue-30" />
+            Club events
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            Other club events
+          </span>
+        </div>
+      )}
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:items-start">
         <section>
@@ -192,7 +211,11 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                           key={`${ev.id}-${i}`}
                           className={cn(
                             "h-1.5 w-1.5 rounded-full",
-                            outside ? "bg-gray-30" : "bg-blue-20",
+                            outside
+                              ? "bg-gray-30"
+                              : isGoogle(ev)
+                                ? "bg-emerald-400"
+                                : "bg-blue-20",
                           )}
                         />
                       ))}
@@ -201,22 +224,36 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
 
                   {/* Desktop: real chips that open the event straight away. */}
                   <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
-                    {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => (
-                      <Link
-                        key={`${ev.id}-${i}`}
-                        href={eventHref(ev, month)}
-                        prefetch={false}
-                        title={ev.title}
-                        className={cn(
-                          "w-full truncate rounded-md border-l-2 border-blue-30 px-1.5 py-1 text-left text-[11px] font-semibold transition-colors",
-                          outside
-                            ? "bg-gray-80 text-gray-20 hover:bg-gray-70"
-                            : "bg-gray-70 text-gray-02 hover:bg-gray-60",
-                        )}
-                      >
-                        {ev.title}
-                      </Link>
-                    ))}
+                    {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
+                      const chipClass = cn(
+                        "w-full truncate rounded-md border-l-2 px-1.5 py-1 text-left text-[11px] font-semibold transition-colors",
+                        isGoogle(ev) ? "border-emerald-400" : "border-blue-30",
+                        outside
+                          ? "bg-gray-80 text-gray-20 hover:bg-gray-70"
+                          : "bg-gray-70 text-gray-02 hover:bg-gray-60",
+                      )
+
+                      return ev.eventId !== null ? (
+                        <Link
+                          key={`${ev.id}-${i}`}
+                          href={eventHref(ev.eventId, month)}
+                          prefetch={false}
+                          title={ev.title}
+                          className={chipClass}
+                        >
+                          {ev.title}
+                        </Link>
+                      ) : (
+                        <button
+                          key={`${ev.id}-${i}`}
+                          onClick={() => setSelectedKey(key)}
+                          title={ev.title}
+                          className={chipClass}
+                        >
+                          {ev.title}
+                        </button>
+                      )
+                    })}
 
                     {dayEvents.length > MAX_CHIPS_PER_DAY && (
                       <button
@@ -243,41 +280,63 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
           ) : (
             <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
               {activeEvents.map((ev, i) => {
-                const time = formatEventTime(ev)
-                const tags = tagsOf(ev)
+                const details = (
+                  <>
+                    <p className="font-bold text-white">{ev.title}</p>
+
+                    {ev.timeLabel && (
+                      <p
+                        className={cn(
+                          "mt-0.5 text-xs font-semibold",
+                          isGoogle(ev) ? "text-emerald-300" : "text-blue-10",
+                        )}
+                      >
+                        {ev.timeLabel}
+                      </p>
+                    )}
+
+                    {ev.location && (
+                      <p className="mt-0.5 text-xs text-gray-05">
+                        {ev.location}
+                      </p>
+                    )}
+
+                    {ev.summary && (
+                      <p className="mt-1 text-xs text-gray-10 line-clamp-2">
+                        {ev.summary}
+                      </p>
+                    )}
+
+                    {ev.tags.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {ev.tags.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-md border border-gray-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-10"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )
 
                 return (
                   <li key={`${ev.id}-${i}`}>
-                    <Link
-                      href={eventHref(ev, month)}
-                      prefetch={false}
-                      className="block w-full rounded-xl border border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
-                    >
-                      <p className="font-bold text-white">{ev.title}</p>
-
-                      {time && (
-                        <p className="mt-0.5 text-xs font-semibold text-blue-10">
-                          {time}
-                        </p>
-                      )}
-
-                      <p className="mt-1 text-xs text-gray-10 line-clamp-2">
-                        {ev.previewText}
-                      </p>
-
-                      {tags.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {tags.map((t) => (
-                            <span
-                              key={t.id}
-                              className="rounded-md border border-gray-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-10"
-                            >
-                              {t.eventTag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </Link>
+                    {ev.eventId !== null ? (
+                      <Link
+                        href={eventHref(ev.eventId, month)}
+                        prefetch={false}
+                        className="block w-full rounded-xl border border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
+                      >
+                        {details}
+                      </Link>
+                    ) : (
+                      <div className="w-full rounded-xl border border-l-2 border-gray-50 border-l-emerald-400 bg-gray-80 p-3 text-left lg:bg-gray-90">
+                        {details}
+                      </div>
+                    )}
                   </li>
                 )
               })}
