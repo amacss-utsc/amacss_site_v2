@@ -111,24 +111,32 @@ const EventRegister: FC<PageProps> = ({ event }) => {
             const res = await fetch(
               `/apiv2/registrations?referralCode=${encodedCode}&eventId=${encodedEventId}`
             )
+            if (!res.ok) {
+              const message = res.status === 401
+                ? "Sign in again to check your referral code."
+                : res.status === 403
+                  ? "Referral codes can’t be checked with your current registration access."
+                  : "Couldn’t check the referral code. Try again."
+              if (res.status === 401 || res.status === 403) toast(message, { icon: "⚠" })
+              else toast.error(message)
+              setIsSubmitting(false)
+              return
+            }
             const data = await res.json()
-  
-            if (!res.ok || !data.valid) {
+            if (typeof data.valid !== "boolean") throw new Error("Invalid referral response")
+
+            if (!data.valid) {
               setFormErrors((prev) => ({
                 ...prev,
                 [field.fieldid]: "Invalid referral code",
               }))
-              toast.error("Invalid referral code.")
+              toast("Invalid referral code.", { icon: "⚠" })
               setIsSubmitting(false)
               return
             }
           } catch (err) {
             console.error("Error checking referral code:", err)
-            setFormErrors((prev) => ({
-              ...prev,
-              [field.fieldid]: "Error validating code. Please try again.",
-            }))
-            toast.error("Error validating code. Please try again.")
+            toast.error("Couldn’t check the referral code. Try again.")
             setIsSubmitting(false)
             return
           }
@@ -351,7 +359,7 @@ const EventRegister: FC<PageProps> = ({ event }) => {
                                 placeholder:uppercase placeholder:text-gray-20 text-xl"
                     />
                     {formErrors[field.fieldid] && (
-                      <p className="text-red-400 mt-1">
+                      <p className="text-amber-300 mt-1">
                         {formErrors[field.fieldid]}
                       </p>
                     )}

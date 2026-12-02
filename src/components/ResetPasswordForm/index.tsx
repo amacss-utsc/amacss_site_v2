@@ -2,11 +2,12 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { cn } from "@/utilities/cn"
 import { InputStyle } from "@/utilities/tailwindShared"
 import Logo from "@/components/svg/Logo"
 import { colors } from "@/utilities/colors"
+import { describePasswordFailure } from "@/utilities/passwordFeedback"
 import { useAuth } from "@/providers/Auth"
 
 type ResetFormData = {
@@ -15,7 +16,9 @@ type ResetFormData = {
 }
 
 export default function ResetPasswordPage() {
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ReturnType<
+    typeof describePasswordFailure
+  > | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { resetPassword } = useAuth()
@@ -23,7 +26,7 @@ export default function ResetPasswordPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ResetFormData>()
   const onSubmit = async (data: ResetFormData) => {
@@ -34,14 +37,14 @@ export default function ResetPasswordPage() {
     try {
       await resetPassword(data)
       setSuccess("Password has been reset! You can now log in.")
-    } catch (err: any) {
-      setError(err.message)
+    } catch (cause) {
+      setError(describePasswordFailure(cause, "reset"))
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  const password = watch("password")
+  const password = useWatch({ control, name: "password" })
 
   return (
     <main className="uppercase bg-gray-90 min-h-screen lg:h-full lg:w-screen overflow-y-scroll h-full lg:pb-28 flex flex-col lg:items-center lg:justify-center">
@@ -60,7 +63,17 @@ export default function ResetPasswordPage() {
         <h1 className="text-2xl lg:text-3xl font-black mb-6">Reset Password</h1>
 
         {/* Error / Success Messages */}
-        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+        {error && (
+          <p
+            role="status"
+            className={cn(
+              "mb-4 text-center normal-case",
+              error.warning ? "text-amber-300" : "text-red-400",
+            )}
+          >
+            {error.message}
+          </p>
+        )}
         {success && (
           <p className="text-green-500 text-center mb-4">{success}</p>
         )}

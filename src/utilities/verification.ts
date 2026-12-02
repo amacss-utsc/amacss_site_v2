@@ -13,10 +13,10 @@ export function hashEmailCode(userId: string, email: string, code: string) {
     .digest("hex")
 }
 
-export async function getEmailVerification(user: {
-  id: string
-  email?: string | null
-}) {
+export async function getEmailVerification(
+  user: { id: string; email?: string | null },
+  { throwOnFailure = false } = {},
+) {
   if (!user.email || !isUofTEmail(user.email)) return false
   try {
     const supabase = await createSupabaseServerClient()
@@ -24,13 +24,12 @@ export async function getEmailVerification(user: {
       .from("member_profiles")
       .select("email,email_verified_at")
       .eq("id", user.id)
-      .single()
+      .maybeSingle()
     if (error) throw error
-    return (
-      normalizeEmail(data.email) === normalizeEmail(user.email) &&
-      Boolean(data.email_verified_at)
-    )
+    if (!data?.email_verified_at) return false
+    return normalizeEmail(data.email) === normalizeEmail(user.email)
   } catch (error) {
+    if (throwOnFailure) throw error
     console.error("Could not read email verification state", error)
     return false
   }

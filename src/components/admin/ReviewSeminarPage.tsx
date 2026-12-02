@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { SelectInput, TextInput } from "@payloadcms/ui"
+import { Banner, SelectInput, TextInput } from "@payloadcms/ui"
 
 const ReviewSeminarPage: React.FC = () => {
   const [department, setDepartment] = useState<string>("")
@@ -9,13 +9,16 @@ const ReviewSeminarPage: React.FC = () => {
   const [year, setYear] = useState<string>("")
   const [semester, setSemester] = useState<string>("")
   const [files, setFiles] = useState<FileList | null>(null)
-  const [status, setStatus] = useState<string>("")
+  const [status, setStatus] = useState<{
+    message: string
+    type: "info" | "success" | "warning" | "error"
+  } | null>(null)
   const [prUrl, setPrUrl] = useState<string>("")
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setStatus("Submitting...")
+    setStatus({ message: "Uploading files…", type: "info" })
     setPrUrl("")
     setSubmitting(true)
 
@@ -38,13 +41,23 @@ const ReviewSeminarPage: React.FC = () => {
       })
       const data = await response.json().catch(() => ({}))
       if (response.ok && data.prUrl) {
-        setStatus("PR created successfully!")
+        setStatus({ message: "Pull request created.", type: "success" })
         setPrUrl(data.prUrl)
       } else {
-        setStatus(`Error: ${data?.detail ?? data?.error ?? "Request failed"}`)
+        setStatus({
+          message:
+            data.error || "Couldn't upload the seminar files. Try again.",
+          type:
+            response.status >= 400 && response.status < 500
+              ? "warning"
+              : "error",
+        })
       }
-    } catch (error) {
-      setStatus("Error: network request failed")
+    } catch {
+      setStatus({
+        message: "Couldn't reach the upload service. Check your connection.",
+        type: "error",
+      })
     } finally {
       setSubmitting(false)
     }
@@ -137,7 +150,9 @@ const ReviewSeminarPage: React.FC = () => {
           {submitting ? "Uploading..." : "Submit"}
         </button>
       </form>
-      {status ? <p style={{ marginTop: "1rem" }}>{status}</p> : null}
+      <div role="status" style={{ marginTop: "1rem" }}>
+        {status && <Banner type={status.type}>{status.message}</Banner>}
+      </div>
       {prUrl ? (
         <a
           href={prUrl}

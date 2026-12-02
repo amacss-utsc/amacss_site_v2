@@ -15,7 +15,7 @@ export function contentInvalidationHooks<Document>(
       const pathsToRevalidate = typeof paths === "function" ? paths(doc) : paths
       pathsToRevalidate.forEach((path) => revalidatePath(path))
     } catch (error) {
-      req.payload.logger.error({
+      req.payload.logger.warn({
         err: error,
         msg: "Content cache invalidation failed after a Payload change",
       })

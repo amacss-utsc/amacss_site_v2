@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation"
 import {
   type Dept,
   type Semester,
@@ -21,18 +22,19 @@ export default async function CourseSemesterPage({ params }: PageProps) {
   const { dept, course, year, semester } = await params
 
   const yearNumber = Number(year)
-  if (Number.isNaN(yearNumber)) {
-    throw new Error("Invalid year parameter")
-  }
+  if (
+    !/^(mat|sta|csc)$/.test(dept) ||
+    !/^\d{4}$/.test(year) ||
+    !/^(fall|winter|summer)$/.test(semester)
+  )
+    notFound()
 
   const semesters = await getCourseSemesters(dept, course)
 
   const exists = semesters.some(
     (s) => s.year === yearNumber && s.semester === semester,
   )
-  if (!exists) {
-    throw new Error("Requested semester does not exist for this course")
-  }
+  if (!exists) notFound()
 
   const markdown = await getReadmeMarkdown(dept, course, yearNumber, semester)
   const basePath = `${dept}/${course}/${year}/${semester}`
@@ -61,7 +63,8 @@ export default async function CourseSemesterPage({ params }: PageProps) {
           <div className="flex flex-col gap-3">
             <h1 className="text-xl font-semibold text-gray-02 flex flex-col lg:flex-row lg:items-center gap-2">
               <span>
-                {dept.toUpperCase()}{course.toUpperCase()} 
+                {dept.toUpperCase()}
+                {course.toUpperCase()}
               </span>
 
               <span className="hidden lg:inline">

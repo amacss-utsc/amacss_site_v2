@@ -200,7 +200,8 @@ export async function getCourseSemesters(
   course: string,
 ): Promise<CourseSemester[]> {
   const index = await getCachedCoursesTreeIndex()
-  const semesters = index[dept][course] ?? []
+  const courses = index[dept]
+  const semesters = Object.hasOwn(courses, course) ? courses[course] : []
   return [...semesters].sort(compareSemestersDesc)
 }
 

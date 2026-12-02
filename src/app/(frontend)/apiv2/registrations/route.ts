@@ -36,13 +36,6 @@ async function validReferral(payload: Payload, code: string, eventId: number) {
 export async function GET(req: Request) {
   if (!EVENT_REGISTRATION_OPEN)
     return NextResponse.json({ valid: false }, { status: 403 })
-  const auth = await createSupabaseServerClient()
-  const {
-    data: { user },
-  } = await auth.auth.getUser()
-  if (!user) return NextResponse.json({ valid: false }, { status: 401 })
-  if (!(await getEmailVerification(user)))
-    return NextResponse.json({ valid: false }, { status: 403 })
   const { searchParams } = new URL(req.url)
   const referralCode = searchParams.get("referralCode")
   const eventId = searchParams.get("eventId")
@@ -55,14 +48,24 @@ export async function GET(req: Request) {
     return NextResponse.json({ valid: false }, { status: 400 })
   }
   try {
+    const auth = await createSupabaseServerClient()
+    const {
+      data: { user },
+      error,
+    } = await auth.auth.getUser()
+    if (error && (error.status === 0 || (error.status ?? 500) >= 500))
+      throw error
+    if (!user) return NextResponse.json({ valid: false }, { status: 401 })
+    if (!(await getEmailVerification(user, { throwOnFailure: true })))
+      return NextResponse.json({ valid: false }, { status: 403 })
     const payload = await getPayload({ config })
     return NextResponse.json({
       valid: await validReferral(payload, referralCode, Number(eventId)),
     })
   } catch (error) {
-    console.error("GET /apiv2/registrations error:", error)
+    console.error("Referral code lookup failed:", error)
     return NextResponse.json(
-      { error: "Error fetching registrations" },
+      { error: "Couldn’t check the referral code. Try again." },
       { status: 500 },
     )
   }

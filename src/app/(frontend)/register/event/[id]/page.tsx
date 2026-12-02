@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation"
-import { ErrDefault, FetchEventById } from "@/app/(frontend)/_data"
+import { notFound, redirect } from "next/navigation"
+import { FetchEventById } from "@/app/(frontend)/_data"
+import EventUnavailable from "@/components/Events/EventUnavailable"
 import EventRegister from "@/components/EventRegister"
 import { getPayload } from "payload"
 import config from "@payload-config"
@@ -53,9 +54,11 @@ export default async function Page({ params }: any) {
   }
 
   const { event, error } = await FetchEventById(id)
+  if (error?.code === 404) notFound()
+  if (!event) return <EventUnavailable />
 
   // No point asking someone to log in for an event they can't register for.
-  if (event && !isRegistrationOpen(event)) {
+  if (!isRegistrationOpen(event)) {
     return (
       <main className="flex min-h-full items-center justify-center overflow-y-auto bg-gray-90 px-7 py-12 text-gray-02 lg:rounded-tl-[32px] lg:px-20">
         <section className="max-w-xl rounded-[28px] bg-gray-80 p-8 text-center shadow-2xl">
@@ -99,17 +102,16 @@ export default async function Page({ params }: any) {
     )
   }
 
-  const e = ErrDefault(error, event, {})
-  if (e.regStyle === "external" && e.registrationLink) {
+  if (event.regStyle === "external" && event.registrationLink) {
     let destination: URL | null = null
     try {
-      destination = new URL(e.registrationLink)
+      destination = new URL(event.registrationLink)
     } catch {}
     if (destination && (destination.protocol === "https:" || destination.protocol === "http:")) {
       redirect(destination.toString())
     }
   }
-  if (e.regStyle !== "internal") {
+  if (event.regStyle !== "internal") {
     return (
       <main className="flex min-h-full items-center justify-center bg-gray-90 px-7 py-12 text-gray-02 lg:rounded-tl-[32px] lg:px-20">
         <section className="rounded-[28px] bg-gray-80 p-8 text-center shadow-2xl">
@@ -149,5 +151,5 @@ export default async function Page({ params }: any) {
     )
   }
 
-  return <EventRegister event={e} />
+  return <EventRegister event={event} />
 }

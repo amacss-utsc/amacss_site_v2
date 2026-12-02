@@ -1,3 +1,4 @@
+import { ValidationError } from "payload"
 import { randomBytes } from "node:crypto"
 
 type CheckInFields = {
@@ -20,9 +21,17 @@ export function prepareEventCheckInFields(
       : incoming.checkInClosesAt
 
   if (Boolean(opensAt) !== Boolean(closesAt)) {
-    throw new Error(
-      "Set both check-in opening and closing times, or leave both empty.",
-    )
+    throw new ValidationError({
+      collection: "events",
+      errors: [
+        {
+          path: opensAt ? "checkInClosesAt" : "checkInOpensAt",
+          message: opensAt
+            ? "Set a check-in closing time."
+            : "Set a check-in opening time.",
+        },
+      ],
+    })
   }
 
   if (opensAt && closesAt) {
@@ -33,7 +42,15 @@ export function prepareEventCheckInFields(
       !Number.isFinite(closes) ||
       opens >= closes
     ) {
-      throw new Error("Check-in must close after it opens.")
+      throw new ValidationError({
+        collection: "events",
+        errors: [
+          {
+            path: "checkInClosesAt",
+            message: "Check-in must close after it opens.",
+          },
+        ],
+      })
     }
 
     return {

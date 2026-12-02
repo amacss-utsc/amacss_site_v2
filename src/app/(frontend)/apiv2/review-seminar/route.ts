@@ -27,22 +27,32 @@ async function requireAuthenticatedUsersCollection(
     if (!user) {
       return {
         success: false,
-        error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+        error: NextResponse.json(
+          { error: "Sign in to Payload before uploading." },
+          { status: 401 },
+        ),
       }
     }
 
     if (user.collection !== "users") {
       return {
         success: false,
-        error: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
+        error: NextResponse.json(
+          { error: "You don’t have permission to upload seminar files." },
+          { status: 403 },
+        ),
       }
     }
 
     return { success: true }
   } catch (error) {
+    console.error("Review seminar upload authentication failed", error)
     return {
       success: false,
-      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+      error: NextResponse.json(
+        { error: "Couldn't verify your Payload session. Try again." },
+        { status: 503 },
+      ),
     }
   }
 }
@@ -57,7 +67,7 @@ async function parseAndValidate(
     return {
       success: false,
       error: NextResponse.json(
-        { error: "Expected multipart/form-data" },
+        { error: "Choose files and submit the upload form." },
         { status: 400 },
       ),
     }
@@ -70,7 +80,7 @@ async function parseAndValidate(
     return {
       success: false,
       error: NextResponse.json(
-        { error: "Invalid upload; maximum request size is 4 MB." },
+        { error: "Use a valid upload under 4 MB." },
         { status: 400 },
       ),
     }
@@ -92,8 +102,7 @@ async function parseAndValidate(
       success: false,
       error: NextResponse.json(
         {
-          error:
-            "Missing required fields: department, courseCode, year, or semester",
+          error: "Check the department, course code, year, and semester.",
         },
         { status: 400 },
       ),
@@ -138,11 +147,21 @@ async function parseAndValidate(
 
 export async function POST(req: Request) {
   const authResult = await requireAuthenticatedUsersCollection(req)
-  if (!authResult.success) return authResult.error
+  if (!authResult.success) {
+    if (authResult.error.status < 500) {
+      console.warn("Review seminar upload denied", {
+        status: authResult.error.status,
+      })
+    }
+    return authResult.error
+  }
 
   // 2. Parse & validate
   const parsed = await parseAndValidate(req)
-  if (!parsed.success) return parsed.error
+  if (!parsed.success) {
+    console.warn("Review seminar upload validation failed")
+    return parsed.error
+  }
   const { department, courseCode, year, semester, files } = parsed.data
 
   // 3. GitHub operations
@@ -165,8 +184,11 @@ export async function POST(req: Request) {
     )
 
     return NextResponse.json({ success: true, prUrl }, { status: 201 })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Review seminar upload error:", error)
-    return NextResponse.json({ error: "Failed to create PR" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Couldn't create the GitHub pull request. Try again." },
+      { status: 500 },
+    )
   }
 }
