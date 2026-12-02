@@ -71,9 +71,9 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || "",
-      // Payload permanently checks out one client to monitor connection
-      // errors, so Vercel needs one additional client for actual queries.
-      max: process.env.VERCEL ? 2 : 10,
+      // Payload holds one client to monitor connection errors. An admin
+      // update needs a transaction client and a separate document-lock read.
+      max: process.env.VERCEL ? 3 : 10,
       connectionTimeoutMillis: 10_000,
       idleTimeoutMillis: 10_000,
     },
