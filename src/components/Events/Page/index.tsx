@@ -1,12 +1,13 @@
 "use client"
 import Filter from "@/components/svg/Filter"
-import { Event, Media } from "@/payload-types"
+import { Event } from "@/payload-types"
 import { PaginatedDocs } from "payload"
 import { FC, useEffect, useMemo } from "react"
 import InfoI from "@/components/svg/InfoI"
 import Link from "next/link"
 import { useStateContext } from "@/providers/State"
 import { EventImageWithLoader } from "../ImageLoader"
+import { getCardImage, getEventImage } from "../Details/utils"
 import { EventRibbon } from "../EventRibbon"
 import { matchesEventFilters } from "../matchesEventFilters"
 
@@ -65,19 +66,11 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
           <p className="text-center text-gray-02 mt-10">No events to show :(</p>
         ) : (
           filteredEvents.map((ev, j) => {
-            const img: Media | null =
-              typeof ev.image !== "number" &&
-              ev.image != null &&
-              "url" in ev.image &&
-              ev.image.url
-                ? ev.image
-                : null
-
+            const img = getEventImage(ev)
             if (img === null) return null
 
-            const { url, alt, width, height } = img
-
-            if (!url || width == null || height == null) return null
+            const { url, width, height } = getCardImage(img)
+            const alt = img.alt
 
             return (
               <Link
@@ -95,7 +88,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
                   alt={alt ?? ""}
                   width={width}
                   height={height}
-                  className="w-full h-[300px] object-cover lg:group-hover:scale-[102%] transition-all duration-300"
+                  className="w-full h-[300px] lg:group-hover:scale-[102%] transition-all duration-300"
                 />
                 </div>
                 <div className="flex flex-col h-full px-2.5 py-1.5">

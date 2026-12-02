@@ -12,6 +12,18 @@ export const getEventImage = (event: Event): EventImageData | null => {
   return image as EventImageData
 }
 
+// CSS object-position from the admin focal point, so object-cover crops around it.
+export const focalPosition = (image: Media): string =>
+  `${image.focalX ?? 50}% ${image.focalY ?? 50}%`
+
+// Prefer the smaller "card" copy; uploads made before it existed fall back to the original.
+export const getCardImage = (image: EventImageData) => {
+  const card = image.sizes?.card
+  if (card?.url && card.width && card.height)
+    return { url: card.url, width: card.width, height: card.height }
+  return { url: image.url, width: image.width, height: image.height }
+}
+
 export const getEventTags = (event: Event): EventTag[] =>
   event.eventTag.filter((tag): tag is EventTag => typeof tag !== "number")
 

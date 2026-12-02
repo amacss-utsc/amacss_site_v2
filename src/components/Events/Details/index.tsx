@@ -4,7 +4,7 @@ import { cn } from "@/utilities/cn"
 import Image from "next/image"
 import Link from "next/link"
 import type { FC } from "react"
-import { getEventImage, getEventTags } from "./utils"
+import { focalPosition, getEventImage, getEventTags } from "./utils"
 import { EventRegisterButton } from "./RegisterButton"
 
 export { EventRegisterButton } from "./RegisterButton"
@@ -216,6 +216,7 @@ export const EventDetails: FC<{ event: Event; backHref?: string }> = ({
                   height={image.height}
                   sizes="(min-width: 1024px) 480px, 100vw"
                   priority
+                  style={{ objectPosition: focalPosition(image) }}
                   className="max-h-[640px] w-full object-cover"
                 />
               </div>

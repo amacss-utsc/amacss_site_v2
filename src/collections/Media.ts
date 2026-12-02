@@ -20,7 +20,11 @@ export const Media: CollectionConfig = {
       //required: true,
     },
   ],
-  upload: true,
+  upload: {
+    // Fit inside 800x600 without cropping, so posters keep all their text.
+    imageSizes: [{ name: "card", width: 800, height: 600, fit: "inside" }],
+    adminThumbnail: "card",
+  },
   hooks: contentInvalidationHooks(
     [CONTENT_CACHE_TAGS.events],
     ["/", "/events", "/calendar"],

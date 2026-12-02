@@ -14,7 +14,7 @@ export const EventImageWithLoader = ({
   alt, 
   width, 
   height, 
-  className 
+  className,
 }: {
   src: string
   alt: string
@@ -27,6 +27,7 @@ export const EventImageWithLoader = ({
   return (
     <div className="relative h-[300px] w-full">
       {isLoading && <EventLoader />}
+      <Image src={src} alt="" aria-hidden fill sizes="400px" className="object-cover scale-110 blur-xl opacity-60" />
       <Image
         src={src}
         alt={alt}
@@ -34,7 +35,7 @@ export const EventImageWithLoader = ({
         height={height}
         className={cn(
           className,
-          'transition-opacity duration-300 object-cover',
+          'relative transition-opacity duration-300 object-contain',
           isLoading ? 'opacity-0' : 'opacity-100'
         )}
         onLoad={() => setIsLoading(false)}
@@ -55,27 +56,28 @@ const CompactLoader = () => (
     alt, 
     width, 
     height, 
-    className 
+    className,
   }: {
     src: string
     alt: string
     width: number
     height: number
     className: string
-  }) => {
+    }) => {
     const [isLoading, setIsLoading] = useState(true)
   
     return (
       <div className="relative w-[218px] h-[189px]">
         {isLoading && <CompactLoader />}
+        <Image src={src} alt="" aria-hidden fill sizes="218px" className="object-cover scale-110 blur-xl opacity-60" />
         <Image
           src={src}
           alt={alt}
           width={width}
           height={height}
-          className={cn(
+            className={cn(
             className,
-            'transition-opacity duration-300 object-cover',
+            'relative transition-opacity duration-300 object-contain',
             'opacity-100'
           )}
           onLoad={() => setIsLoading(false)}
