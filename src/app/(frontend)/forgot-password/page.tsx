@@ -7,6 +7,7 @@ import Logo from '@/components/svg/Logo'
 import { colors } from '@/utilities/colors'
 import { cn } from '@/utilities/cn'
 import { InputStyle } from '@/utilities/tailwindShared'
+import { describePasswordFailure } from '@/utilities/passwordFeedback'
 import { useAuth } from '@/providers/Auth'
 import { isUofTEmail, UOFT_EMAIL_ERROR } from '@/utilities/auth'
 
@@ -16,7 +17,7 @@ type ForgotPasswordFormData = {
 
 export default function ForgotPasswordPage() {
   const { register, handleSubmit, formState: { errors } } = useForm<ForgotPasswordFormData>()
-  const [serverError, setServerError] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<ReturnType<typeof describePasswordFailure> | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { forgotPassword } = useAuth()
@@ -30,7 +31,7 @@ export default function ForgotPasswordPage() {
       await forgotPassword(data)
       setSuccessMessage('Check your email for a reset link.')
     } catch (error) {
-      setServerError((error as Error).message)
+      setServerError(describePasswordFailure(error, 'request'))
     } finally {
       setIsSubmitting(false)
     }
@@ -50,7 +51,11 @@ export default function ForgotPasswordPage() {
       >
         <h1 className="text-2xl font-black mb-6">Forgot Password</h1>
 
-        {serverError && <p className="text-red-500 mb-4">{serverError}</p>}
+        {serverError && (
+          <p role="status" className={cn("mb-4 normal-case", serverError.warning ? "text-amber-300" : "text-red-400")}>
+            {serverError.message}
+          </p>
+        )}
         {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
 
         <fieldset className="mb-8">

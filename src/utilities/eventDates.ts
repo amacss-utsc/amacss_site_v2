@@ -4,6 +4,20 @@ import { CLUB_TIME_ZONE, zonedDayKey } from "@/components/Calendar/utils"
 
 type EventDates = Pick<Event, "date" | "endDate">
 
+export function eventEndDatePrecedesStart(
+  date?: string | null,
+  endDate?: string | null,
+): boolean {
+  if (!date || !endDate) return false
+  const start = new Date(date)
+  const end = new Date(endDate)
+  return (
+    Number.isFinite(start.getTime()) &&
+    Number.isFinite(end.getTime()) &&
+    zonedDayKey(end) < zonedDayKey(start)
+  )
+}
+
 // Free-text start/end times cannot reliably define an exact ending instant.
 // An event remains current through its last calendar day in Toronto.
 export function hasEventEnded(event: EventDates, now = new Date()): boolean {

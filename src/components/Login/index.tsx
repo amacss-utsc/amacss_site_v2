@@ -4,6 +4,7 @@ import Logo from "@/components/svg/Logo"
 import Close from "@/components/svg/Close"
 import { useAuth } from "@/providers/Auth"
 import { isUofTEmail, UOFT_EMAIL_ERROR } from "@/utilities/auth"
+import { loginFeedback, type LoginFailure } from "@/utilities/loginFeedback"
 import { cn } from "@/utilities/cn"
 import { colors } from "@/utilities/colors"
 import { InputStyle } from "@/utilities/tailwindShared"
@@ -13,6 +14,12 @@ import { useRouter, useSearchParams } from "next/navigation"
 import React, { useCallback, useState } from "react"
 import { useForm } from "react-hook-form"
 
+const linkFailures = new Map<string, LoginFailure>([
+  ["confirmation-link", "link"],
+  ["link-rate-limit", "linkRateLimited"],
+  ["link-unavailable", "linkUnavailable"],
+])
+
 type FormData = { email: string; password: string }
 
 export default function LoginForm() {
@@ -20,11 +27,10 @@ export default function LoginForm() {
   const redirectParam = searchParams.get("redirect")
   const { login } = useAuth()
   const router = useRouter()
-  const [error, setError] = useState<string | null>(
-    searchParams.get("error") === "confirmation-link"
-      ? "That email link is invalid or has expired. Please try again."
-      : null,
+  const [failure, setFailure] = useState<LoginFailure | null>(
+    linkFailures.get(searchParams.get("error") ?? "") ?? null,
   )
+  const feedback = failure ? loginFeedback[failure] : null
 
   const {
     register,
@@ -34,19 +40,14 @@ export default function LoginForm() {
 
   const onSubmit = useCallback(
     async (data: FormData) => {
-      setError(null)
-      try {
-        await login(data)
-        router.replace(safeLocalPath(redirectParam))
-        router.refresh()
-      } catch (cause) {
-        const message = cause instanceof Error ? cause.message : ""
-        setError(
-          message === UOFT_EMAIL_ERROR
-            ? message
-            : "We couldn't log you in. Check your email and password.",
-        )
+      setFailure(null)
+      const result = await login(data)
+      if ("failure" in result) {
+        setFailure(result.failure)
+        return
       }
+      router.replace(safeLocalPath(redirectParam))
+      router.refresh()
     },
     [login, redirectParam, router],
   )
@@ -83,16 +84,27 @@ export default function LoginForm() {
           </p>
         </div>
 
-        {error && (
-          <p role="alert" className="mb-5 normal-case text-red-400">
-            {error}
-          </p>
-        )}
+        <div role="status">
+          {feedback && (
+            <p
+              className={cn(
+                "mb-5 normal-case",
+                feedback.severity === "warning"
+                  ? "text-amber-300"
+                  : "text-red-400",
+              )}
+            >
+              {feedback.message}
+            </p>
+          )}
+        </div>
 
         <fieldset className="mb-6">
           <label htmlFor="login-email">UofT Email</label>
           <input
             id="login-email"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "login-email-feedback" : undefined}
             {...register("email", {
               required: "Email is required",
               validate: (value) => isUofTEmail(value) || UOFT_EMAIL_ERROR,
@@ -105,7 +117,10 @@ export default function LoginForm() {
             className={cn(InputStyle)}
           />
           {errors.email && (
-            <p className="mt-1 normal-case text-red-400">
+            <p
+              id="login-email-feedback"
+              className="mt-1 normal-case text-amber-300"
+            >
               {errors.email.message}
             </p>
           )}
@@ -123,13 +138,20 @@ export default function LoginForm() {
           </div>
           <input
             id="login-password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={
+              errors.password ? "login-password-feedback" : undefined
+            }
             {...register("password", { required: "Password is required" })}
             type="password"
             autoComplete="current-password"
             className={cn(InputStyle)}
           />
           {errors.password && (
-            <p className="mt-1 normal-case text-red-400">
+            <p
+              id="login-password-feedback"
+              className="mt-1 normal-case text-amber-300"
+            >
               {errors.password.message}
             </p>
           )}

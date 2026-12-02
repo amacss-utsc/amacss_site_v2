@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import EventUnavailable from "@/components/Events/EventUnavailable"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { format } from "date-fns"
@@ -29,9 +30,9 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { id } = await params
-  const { event } = await getEvent(id)
+  const { event, error } = await getEvent(id)
 
-  if (!event) return { title: "Event not found" }
+  if (!event) return { title: error?.code === 404 ? "Event not found" : "Event unavailable" }
 
   const image = getEventImage(event)
   const url = `/events/${event.id}`
@@ -69,9 +70,10 @@ export async function generateMetadata({
 export default async function EventPage({ params, searchParams }: PageProps) {
   const { id } = await params
   const { from, m } = await searchParams
-  const { event } = await getEvent(id)
+  const { event, error } = await getEvent(id)
 
-  if (!event) notFound()
+  if (error?.code === 404) notFound()
+  if (!event) return <EventUnavailable />
 
   return (
     <main className="min-h-full overflow-clip bg-[#FAFAF8] text-gray-90 lg:rounded-tl-[32px]">

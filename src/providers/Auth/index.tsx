@@ -1,5 +1,6 @@
 "use client"
 
+import type { LoginFailure } from "@/utilities/loginFeedback"
 import type { User } from "@supabase/supabase-js"
 import React, {
   createContext,
@@ -107,17 +108,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const login = useCallback<AuthContext["login"]>(
     async ({ email, password }) => {
-      if (!isUofTEmail(email)) throw new Error(UOFT_EMAIL_ERROR)
+      if (!isUofTEmail(email)) return { failure: "email" }
+      if (!password) return { failure: "password" }
 
-      const { data, error } = await requireClient().auth.signInWithPassword({
-        email: normalizeEmail(email),
-        password,
-      })
-      if (error) throw error
+      function reportFailure(failure: LoginFailure) {
+        void fetch("/apiv2/login-feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ failure }),
+        }).catch(() => {
+          // Telemetry is best effort and must not delay sign-in feedback.
+        })
+        return { failure }
+      }
 
-      const authUser = mapUser(data.user)
-      setUser(authUser)
-      return authUser
+      try {
+        const { data, error } = await requireClient().auth.signInWithPassword({
+          email: normalizeEmail(email),
+          password,
+        })
+        if (error) {
+          if (error.status === 429) return reportFailure("rateLimited")
+          if (error.code === "email_not_confirmed")
+            return reportFailure("unconfirmed")
+          if (error.code === "invalid_credentials")
+            return reportFailure("invalid")
+          if (error.name === "AuthRetryableFetchError" && !error.status) {
+            return reportFailure("connection")
+          }
+          return reportFailure("unavailable")
+        }
+
+        const authUser = mapUser(data.user)
+        setUser(authUser)
+        return { user: authUser }
+      } catch {
+        return reportFailure("unavailable")
+      }
     },
     [requireClient],
   )

@@ -1,3 +1,5 @@
+import type { LoginFailure } from "@/utilities/loginFeedback"
+
 export type AuthUser = {
   id: string
   email: string
@@ -26,7 +28,7 @@ export type Create = (args: {
 export type Login = (args: {
   email: string
   password: string
-}) => Promise<AuthUser>
+}) => Promise<{ user: AuthUser } | { failure: LoginFailure }>
 
 export type Logout = () => Promise<void>
 
