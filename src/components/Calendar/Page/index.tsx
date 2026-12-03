@@ -86,48 +86,50 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
   const hasGoogleEvents = events.some(isGoogle)
 
   return (
-    <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full lg:rounded-tl-[32px] overflow-x-hidden">
+    <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full overflow-x-hidden">
       <h1 className="hidden lg:block text-4xl font-bold mb-4 text-white">
-        Calendar
+        Events Calendar
       </h1>
 
-      <button
+      {/* <button
         onClick={() => setFilterOpen(true)}
         className="text-gray-10 font-semibold text-2xl uppercase flex items-center justify-center mt-7 mb-3 lg:hidden"
       >
         <Filter className="inline mr-1" />
         Filters
-      </button>
+      </button> */}
 
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <p className="text-2xl lg:text-3xl font-bold text-white">
-          {format(monthDate, "MMMM yyyy")}
-        </p>
 
-        <div className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center justify-center gap-3 mb-5">
+
+        <div className="flex items-center gap-8">
           <Link
             href={monthHref(addMonths(monthDate, -1))}
             scroll={false}
             aria-label="Previous month"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-blue-30 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
           >
             <ChevronLeft className="h-4 w-4" />
           </Link>
-
-          <Link
+            
+            <p className="text-2xl lg:text-2xl font-medium text-white">
+            {format(monthDate, "MMMM yyyy")}
+            </p>
+          {/* <Link
             href="/calendar"
             scroll={false}
             onClick={() => setSelectedKey(today)}
-            className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold uppercase text-gray-10 transition-colors hover:border-blue-30 hover:text-white"
+            className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
           >
-            Today
-          </Link>
+            yo i'm ngl idk what to do with this but it seems pretty helpful
+            
+          </Link> */}
 
           <Link
             href={monthHref(addMonths(monthDate, 1))}
             scroll={false}
             aria-label="Next month"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-blue-30 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
           >
             <ChevronRight className="h-4 w-4" />
           </Link>
@@ -147,7 +149,9 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
         </div>
       )}
 
+      {/* actual Calendar grid */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:items-start">
+        
         <section>
           <div className="grid grid-cols-7 gap-1 lg:gap-2 mb-1 lg:mb-2">
             {WEEKDAYS.map((d) => (
@@ -161,7 +165,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1 lg:gap-2">
+          <div className="grid grid-cols-7">
             {days.map((day) => {
               const key = dayKey(day)
               const dayEvents = byDay.get(key) ?? []
@@ -173,11 +177,11 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 <div
                   key={key}
                   className={cn(
-                    "group relative flex flex-col aspect-square lg:aspect-auto lg:min-h-[124px] rounded-lg lg:rounded-xl border p-1 lg:p-1.5 transition-colors",
+                    "group relative flex flex-col aspect-square lg:aspect-auto lg:min-h-[124px] border p-1 lg:p-1.5 transition-colors",
                     outside
-                      ? "border-gray-70 bg-gray-90"
-                      : "border-gray-50 bg-gray-80",
-                    isActive && "border-blue-30 bg-gray-70",
+                      ? "border-gray-70"
+                      : "border-gray-40",
+                    isActive && "border-[#5968E8] bg-gray-70",
                   )}
                 >
                   {/* The whole cell is the tap target at every breakpoint; the
@@ -196,7 +200,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                     className={cn(
                       "pointer-events-none relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full text-xs font-bold lg:self-start lg:text-sm",
                       outside ? "text-gray-30" : "text-gray-02",
-                      isToday && "text-white lg:bg-blue-30",
+                      isToday && "text-white lg:bg-[#5968E8]",
                       !isToday && "lg:group-hover:bg-gray-60",
                     )}
                   >
@@ -271,6 +275,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
         </section>
 
         <aside className="mt-6 lg:mt-0 lg:rounded-2xl lg:border lg:border-gray-50 lg:bg-gray-80 lg:p-5">
+            {/* will need to change this to weekly events */}
           <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
             {format(activeDay, "EEEE, MMMM d")}
           </h2>
