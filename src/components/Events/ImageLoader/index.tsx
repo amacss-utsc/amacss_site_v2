@@ -15,17 +15,19 @@ export const EventImageWithLoader = ({
   width, 
   height, 
   className,
+  containerClassName = "h-[300px] w-full",
 }: {
   src: string
   alt: string
   width: number
   height: number
   className: string
+  containerClassName?: string
 }) => {
   const [isLoading, setIsLoading] = useState(true)
 
   return (
-    <div className="relative h-[300px] w-full">
+    <div className={cn("relative", containerClassName)}>
       {isLoading && <EventLoader />}
       <Image src={src} alt="" aria-hidden fill sizes="400px" className="object-cover scale-110 blur-xl opacity-60" />
       <Image
