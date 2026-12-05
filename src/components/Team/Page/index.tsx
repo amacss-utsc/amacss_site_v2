@@ -17,10 +17,10 @@ const LEADERSHIP: Record<
   string,
   { label: string; circleSize: number; layout: ClusterLayout }
 > = {
-  Executive: { label: "President", circleSize: 74, layout: "bunch" },
+  Executive: { label: "President", circleSize: 92, layout: "bunch" },
   [SVP_DEPARTMENT]: {
     label: "Senior Vice Presidents",
-    circleSize: 81,
+    circleSize: 96,
     layout: "row",
   },
 }

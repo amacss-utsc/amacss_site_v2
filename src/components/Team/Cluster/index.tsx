@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react"
 import Image from "next/image"
+import { Info } from "lucide-react"
 import type { TeamMember } from "@/data/team"
 import { cn } from "@/utilities/cn"
 
@@ -57,9 +58,9 @@ function centred(points: Point[]): Point[] {
 }
 
 function defaultCircleSize(count: number): number {
-  if (count <= 7) return 75
-  if (count <= 12) return 62
-  return 52
+  if (count <= 7) return 86
+  if (count <= 12) return 70
+  return 58
 }
 
 // A deterministic offset between -6px and 6px for the drift animation.
@@ -121,8 +122,8 @@ export function Cluster({
 
       <span
         className={cn(
-          "relative flex flex-col items-center justify-center px-3 pb-10 pt-3",
-          compact ? "min-w-[200px]" : "min-h-[260px] min-w-[290px]",
+          "relative flex flex-col items-center justify-center px-2 pb-10 pt-3",
+          compact ? "min-w-[200px] px-12 pt-10" : "min-h-[260px] min-w-[290px]",
         )}
       >
         {/* Hover boundary from the design: tinted fill, team-coloured border. */}
@@ -162,6 +163,14 @@ export function Cluster({
               />
             </span>
           ))}
+        </span>
+
+        {/* Always-visible cue that the cluster opens more info. */}
+        <span
+          aria-hidden
+          className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition-all duration-300 group-hover:scale-110 group-hover:bg-[color:var(--team)] group-hover:ring-[color:var(--team)] group-focus-visible:bg-[color:var(--team)]"
+        >
+          <Info className="h-4 w-4" />
         </span>
 
         <span
