@@ -9,6 +9,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { FC, useEffect, useMemo, useState } from "react"
 import type { CalendarItem } from "../items"
+import Collapsible from "../../Collapsible"
+import Check from "../../svg/Check"
+import { DatePicker } from "../../ui/datepicker"
 import {
   MONTH_PARAM_FORMAT,
   WEEKDAYS,
@@ -25,6 +28,16 @@ type CalendarPageProps = {
   month: string
 }
 
+const tagColours: Record<string, string> = {
+    "Social": "#EF4444",
+    "Special Events": "#F97316",
+    "Workshop": "#7752D8",
+    "Networking": "#00D2FF",
+}
+
+const getTagColour = (tags: string[]) =>
+  tags.map((t) => tagColours[t]).find(Boolean)
+
 const MAX_CHIPS_PER_DAY = 3
 
 const monthHref = (month: Date) =>
@@ -39,8 +52,17 @@ const eventHref = (eventId: number, month: string) =>
 const isGoogle = (item: CalendarItem) => item.source === "google"
 
 export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
-  const { setFilterOpen, tags, tagsIndices, startDate, endDate } =
-    useStateContext()
+  const { 
+    setFilterOpen, 
+    tags,
+    setTags,
+    tagsIndices,
+    setTagsIndices,
+    startDate,
+    setStartDate,
+    endDate,
+    setEndDate } 
+    = useStateContext()
 
   const monthDate = useMemo(() => parseMonthParam(month), [month])
   const days = useMemo(() => monthGridDays(monthDate), [monthDate])
@@ -86,264 +108,353 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
   const hasGoogleEvents = events.some(isGoogle)
 
   return (
-    <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full lg:rounded-tl-[32px] overflow-x-hidden">
-      <h1 className="hidden lg:block text-4xl font-bold mb-4 text-white">
-        Calendar
-      </h1>
+    <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full overflow-x-hidden">
+        <div className="lg:flex lg:gap-8 lg:items-start lg:h-full">
 
-      <button
-        onClick={() => setFilterOpen(true)}
-        className="text-gray-10 font-semibold text-2xl uppercase flex items-center justify-center mt-7 mb-3 lg:hidden"
-      >
-        <Filter className="inline mr-1" />
-        Filters
-      </button>
+            {/* Left column: calendar */}
+            <div className="lg:flex-1 lg:min-w-0">
 
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <p className="text-2xl lg:text-3xl font-bold text-white">
-          {format(monthDate, "MMMM yyyy")}
-        </p>
+                <h1 className="hidden lg:block text-4xl font-bold mb-4 text-white">
+                    Events Calendar
+                </h1>
+            {/* <button
+                onClick={() => setFilterOpen(true)}
+                className="text-gray-10 font-semibold text-2xl uppercase flex items-center justify-center mt-7 mb-3 lg:hidden"
+            >
+                <Filter className="inline mr-1" />
+                Filters
+            </button> */}
 
-        <div className="flex items-center gap-2">
-          <Link
-            href={monthHref(addMonths(monthDate, -1))}
-            scroll={false}
-            aria-label="Previous month"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-blue-30 hover:text-white"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
 
-          <Link
-            href="/calendar"
-            scroll={false}
-            onClick={() => setSelectedKey(today)}
-            className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold uppercase text-gray-10 transition-colors hover:border-blue-30 hover:text-white"
-          >
-            Today
-          </Link>
+            <header className="flex flex-wrap items-center justify-center gap-3 mb-5">
 
-          <Link
-            href={monthHref(addMonths(monthDate, 1))}
-            scroll={false}
-            aria-label="Next month"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-blue-30 hover:text-white"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </header>
-
-      {hasGoogleEvents && (
-        <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase text-gray-10">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-blue-30" />
-            Club events
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            Other club events
-          </span>
-        </div>
-      )}
-
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:items-start">
-        <section>
-          <div className="grid grid-cols-7 gap-1 lg:gap-2 mb-1 lg:mb-2">
-            {WEEKDAYS.map((d) => (
-              <div
-                key={d}
-                className="text-center text-[10px] lg:text-xs font-bold uppercase text-gray-20"
-              >
-                <span className="lg:hidden">{d.charAt(0)}</span>
-                <span className="hidden lg:inline">{d}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-1 lg:gap-2">
-            {days.map((day) => {
-              const key = dayKey(day)
-              const dayEvents = byDay.get(key) ?? []
-              const outside = !isSameMonth(day, monthDate)
-              const isToday = key === today
-              const isActive = key === activeKey
-
-              return (
-                <div
-                  key={key}
-                  className={cn(
-                    "group relative flex flex-col aspect-square lg:aspect-auto lg:min-h-[124px] rounded-lg lg:rounded-xl border p-1 lg:p-1.5 transition-colors",
-                    outside
-                      ? "border-gray-70 bg-gray-90"
-                      : "border-gray-50 bg-gray-80",
-                    isActive && "border-blue-30 bg-gray-70",
-                  )}
+                <div className="flex items-center gap-8">
+                <Link
+                    href={monthHref(addMonths(monthDate, -1))}
+                    scroll={false}
+                    aria-label="Previous month"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
                 >
-                  {/* The whole cell is the tap target at every breakpoint; the
-                      chips below stack above this overlay so they keep opening
-                      their own event rather than just selecting the day. */}
-                  <button
-                    onClick={() => setSelectedKey(key)}
-                    aria-label={`${format(day, "EEEE, MMMM d, yyyy")}, ${
-                      dayEvents.length
-                    } event${dayEvents.length === 1 ? "" : "s"}`}
-                    aria-pressed={isActive}
-                    className="absolute inset-0 z-0 rounded-lg lg:rounded-xl"
-                  />
+                    <ChevronLeft className="h-4 w-4" />
+                </Link>
 
-                  <span
-                    className={cn(
-                      "pointer-events-none relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full text-xs font-bold lg:self-start lg:text-sm",
-                      outside ? "text-gray-30" : "text-gray-02",
-                      isToday && "text-white lg:bg-blue-30",
-                      !isToday && "lg:group-hover:bg-gray-60",
-                    )}
-                  >
-                    {format(day, "d")}
-                  </span>
+                    <p className="text-2xl lg:text-2xl font-medium text-white">
+                    {format(monthDate, "MMMM yyyy")}
+                    </p>
+                {/* <Link
+                    href="/calendar"
+                    scroll={false}
+                    onClick={() => setSelectedKey(today)}
+                    className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
+                >
+                    yo i'm ngl idk what to do with this but it seems pretty helpful
 
-                  {/* Mobile: the cell is too small for titles, so events read as dots. */}
-                  {dayEvents.length > 0 && (
-                    <div className="pointer-events-none mt-auto mb-1 flex items-center justify-center gap-[3px] lg:hidden">
-                      {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => (
-                        <span
-                          key={`${ev.id}-${i}`}
-                          className={cn(
-                            "h-1.5 w-1.5 rounded-full",
-                            outside
-                              ? "bg-gray-30"
-                              : isGoogle(ev)
-                                ? "bg-emerald-400"
-                                : "bg-blue-20",
-                          )}
-                        />
-                      ))}
-                    </div>
-                  )}
+                </Link> */}
 
-                  {/* Desktop: real chips that open the event straight away. */}
-                  <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
-                    {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
-                      const chipClass = cn(
-                        "w-full truncate rounded-md border-l-2 px-1.5 py-1 text-left text-[11px] font-semibold transition-colors",
-                        isGoogle(ev) ? "border-emerald-400" : "border-blue-30",
-                        outside
-                          ? "bg-gray-80 text-gray-20 hover:bg-gray-70"
-                          : "bg-gray-70 text-gray-02 hover:bg-gray-60",
-                      )
-
-                      return ev.eventId !== null ? (
-                        <Link
-                          key={`${ev.id}-${i}`}
-                          href={eventHref(ev.eventId, month)}
-                          prefetch={false}
-                          title={ev.title}
-                          className={chipClass}
-                        >
-                          {ev.title}
-                        </Link>
-                      ) : (
-                        <button
-                          key={`${ev.id}-${i}`}
-                          onClick={() => setSelectedKey(key)}
-                          title={ev.title}
-                          className={chipClass}
-                        >
-                          {ev.title}
-                        </button>
-                      )
-                    })}
-
-                    {dayEvents.length > MAX_CHIPS_PER_DAY && (
-                      <button
-                        onClick={() => setSelectedKey(key)}
-                        className="px-1.5 text-left text-[10px] font-bold uppercase text-gray-10 hover:text-white"
-                      >
-                        +{dayEvents.length - MAX_CHIPS_PER_DAY} more
-                      </button>
-                    )}
-                  </div>
+                <Link
+                    href={monthHref(addMonths(monthDate, 1))}
+                    scroll={false}
+                    aria-label="Next month"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
+                >
+                    <ChevronRight className="h-4 w-4" />
+                </Link>
                 </div>
-              )
-            })}
-          </div>
-        </section>
+            </header>
 
-        <aside className="mt-6 lg:mt-0 lg:rounded-2xl lg:border lg:border-gray-50 lg:bg-gray-80 lg:p-5">
-          <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
-            {format(activeDay, "EEEE, MMMM d")}
-          </h2>
+            {hasGoogleEvents && (
+                <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase text-gray-10">
+                <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-blue-30" />
+                    Club events
+                </span>
+                <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    Other club events
+                </span>
+                </div>
+            )}
 
-          {activeEvents.length === 0 ? (
-            <p className="text-sm text-gray-20 pb-6">Nothing scheduled.</p>
-          ) : (
-            <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
-              {activeEvents.map((ev, i) => {
-                const details = (
-                  <>
-                    <p className="font-bold text-white">{ev.title}</p>
+            {/* actual Calendar grid */}
+            <section>
+                <div className="grid grid-cols-7 gap-1 lg:gap-2 mb-1 lg:mb-2">
+                {WEEKDAYS.map((d) => (
+                    <div
+                    key={d}
+                    className="text-center text-[10px] lg:text-xs font-bold uppercase text-gray-20"
+                    >
+                    <span className="lg:hidden">{d.charAt(0)}</span>
+                    <span className="hidden lg:inline">{d}</span>
+                    </div>
+                ))}
+                </div>
 
-                    {ev.timeLabel && (
-                      <p
+                <div className="grid grid-cols-7">
+                {days.map((day) => {
+                    const key = dayKey(day)
+                    const dayEvents = byDay.get(key) ?? []
+                    const outside = !isSameMonth(day, monthDate)
+                    const isToday = key === today
+                    const isActive = key === activeKey
+
+                    return (
+                    <div
+                        key={key}
                         className={cn(
-                          "mt-0.5 text-xs font-semibold",
-                          isGoogle(ev) ? "text-emerald-300" : "text-blue-10",
+                        "group relative flex flex-col aspect-square lg:aspect-auto lg:min-h-[124px] border p-1 lg:p-1.5 transition-colors",
+                        outside
+                            ? "border-gray-70"
+                            : "border-gray-40",
+                        isActive && "border-[#5968E8] bg-gray-70",
                         )}
-                      >
-                        {ev.timeLabel}
-                      </p>
-                    )}
+                    >
+                        {/* The whole cell is the tap target at every breakpoint; the
+                            chips below stack above this overlay so they keep opening
+                            their own event rather than just selecting the day. */}
+                        <button
+                        onClick={() => setSelectedKey(key)}
+                        aria-label={`${format(day, "EEEE, MMMM d, yyyy")}, ${
+                            dayEvents.length
+                        } event${dayEvents.length === 1 ? "" : "s"}`}
+                        aria-pressed={isActive}
+                        className="absolute inset-0 z-0 rounded-lg lg:rounded-xl"
+                        />
 
-                    {ev.location && (
-                      <p className="mt-0.5 text-xs text-gray-05">
-                        {ev.location}
-                      </p>
-                    )}
+                        <span
+                        className={cn(
+                            "pointer-events-none relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full text-xs font-bold lg:self-start lg:text-sm",
+                            outside ? "text-gray-30" : "text-gray-02",
+                            isToday && "text-white lg:bg-[#5968E8]",
+                            !isToday && "lg:group-hover:bg-gray-60",
+                        )}
+                        >
+                        {format(day, "d")}
+                        </span>
 
-                    {ev.summary && (
-                      <p className="mt-1 text-xs text-gray-10 line-clamp-2">
-                        {ev.summary}
-                      </p>
-                    )}
+                        {/* Mobile: the cell is too small for titles, so events read as dots. */}
+                        {dayEvents.length > 0 && (
+                        <div className="pointer-events-none mt-auto mb-1 flex items-center justify-center gap-[3px] lg:hidden">
+                            {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => (
+                            <span
+                                key={`${ev.id}-${i}`}
+                                className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                outside
+                                    ? "bg-gray-30"
+                                    : isGoogle(ev)
+                                    ? "bg-emerald-400"
+                                    : "bg-blue-20",
+                                )}
+                            />
+                            ))}
+                        </div>
+                        )}
 
-                    {ev.tags.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {ev.tags.map((t) => (
-                          <span
-                            key={t}
-                            className="rounded-md border border-gray-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-10"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )
+                        {/* Desktop: real chips that open the event straight away. */}
+                        <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
+                        {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
+                            const tagColour = getTagColour(ev.tags)
 
-                return (
-                  <li key={`${ev.id}-${i}`}>
-                    {ev.eventId !== null ? (
-                      <Link
-                        href={eventHref(ev.eventId, month)}
-                        prefetch={false}
-                        className="block w-full rounded-xl border border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
-                      >
-                        {details}
-                      </Link>
+                            const chipClass = cn(
+                            "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
+                            !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
+                            outside
+                                ? "bg-gray-80 text-gray-20 hover:bg-gray-70"
+                                : "bg-gray-70 text-gray-02 hover:bg-gray-60",
+                            )
+
+                            const chipStyle = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
+
+                            return ev.eventId !== null ? (
+                            <Link
+                                key={`${ev.id}-${i}`}
+                                href={eventHref(ev.eventId, month)}
+                                prefetch={false}
+                                title={ev.title}
+                                className={chipClass}
+                                style={chipStyle}
+                            >
+                                {ev.title}
+                            </Link>
+                            ) : (
+                            <button
+                                key={`${ev.id}-${i}`}
+                                onClick={() => setSelectedKey(key)}
+                                title={ev.title}
+                                className={chipClass}
+                                style={chipStyle}
+                            >
+                                {ev.title}
+                            </button>
+                            )
+                        })}
+
+                        {dayEvents.length > MAX_CHIPS_PER_DAY && (
+                            <button
+                            onClick={() => setSelectedKey(key)}
+                            className="px-1.5 text-left text-[10px] font-bold uppercase text-gray-10 hover:text-white"
+                            >
+                            +{dayEvents.length - MAX_CHIPS_PER_DAY} more
+                            </button>
+                        )}
+                        </div>
+                    </div>
+                    )
+                })}
+                </div>
+            </section>
+            </div>
+
+            {/* Right column: events and filters*/}
+            <div className="flex flex-col gap-5 lg:h-full">
+                <aside className="flex-1 mt-6 lg:mt-0 lg:w-80 lg:shrink-0 lg:rounded-2xl lg:border lg:border-gray-50 lg:p-5 overflow-y-auto">
+                    {/* will need to change this to weekly events */}
+                    <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
+                        {format(activeDay, "EEEE, MMMM d")}
+                    </h2>
+
+                    {activeEvents.length === 0 ? (
+                        <p className="text-sm text-gray-20 pb-6">Nothing scheduled.</p>
                     ) : (
-                      <div className="w-full rounded-xl border border-l-2 border-gray-50 border-l-emerald-400 bg-gray-80 p-3 text-left lg:bg-gray-90">
-                        {details}
-                      </div>
+                        <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
+                        {activeEvents.map((ev, i) => {
+                            const tagColour = getTagColour(ev.tags)
+                            const eventBlock = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
+
+                            // const chipClass = cn(
+                            // "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
+                            // !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
+                            const details = (
+                            <>
+                                <p className="font-bold text-white">{ev.title}</p>
+
+                                {ev.timeLabel && (
+                                <p
+                                    className={cn(
+                                    "mt-0.5 text-xs font-semibold",
+                                    isGoogle(ev) ? "text-emerald-300" : "text-blue-10",
+                                    )}
+                                >
+                                    {ev.timeLabel}
+                                </p>
+                                )}
+
+                                {ev.location && (
+                                <p className="mt-0.5 text-xs text-gray-05">
+                                    {ev.location}
+                                </p>
+                                )}
+
+                                {ev.summary && (
+                                <p className="mt-1 text-xs text-gray-10 line-clamp-2">
+                                    {ev.summary}
+                                </p>
+                                )}
+
+                                {ev.tags.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                    {ev.tags.map((t) => (
+                                    <span
+                                        key={t}
+                                        className="rounded-md border border-gray-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-10"
+                                    >
+                                        {t}
+                                    </span>
+                                    ))}
+                                </div>
+                                )}
+                            </>
+                            )
+
+                            return (
+                            <li key={`${ev.id}-${i}`}>
+                                {ev.eventId !== null ? (
+                                <Link
+                                    href={eventHref(ev.eventId, month)}
+                                    prefetch={false}
+                                    className="block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
+                                    style={eventBlock}
+                                >
+                                    {details}
+                                </Link>
+                                ) : (
+                                <div className="w-full rounded-xl border border-l-2 border-gray-50 border-l-emerald-400 bg-gray-80 p-3 text-left lg:bg-gray-90">
+                                    {details}
+                                </div>
+                                )}
+                            </li>
+                            )
+                        })}
+                        </ul>
                     )}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </aside>
-      </div>
+                
+                </aside>
+                <aside className="flex-1 mt-6 lg:mt-0 lg:w-80 lg:shrink-0 lg:rounded-2xl lg:border lg:border-gray-50 lg:p-5 overflow-y-auto">
+                    {/* will need to change this to weekly events */}
+                    <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
+                        Filters
+                    </h2>
+                    <div className="w-full text-gray-10 relative p-6 pt-4 overflow-scroll">
+                    {/* <h2 className="font-semibold text-gray-02">Filter</h2> */}
+                    <Collapsible title={"Tags"} className="text-medium font-bold">
+                        {tags.map((i, j) => {
+                        return (
+                            <div
+                            key={j}
+                            className="flex items-center space-x-3"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                if (tagsIndices.includes(j))
+                                setTagsIndices(tagsIndices.filter((tij) => tij != j))
+                                else setTagsIndices([...tagsIndices, j])
+                            }}
+                            >
+                            <div
+                                className={cn(
+                                tagsIndices.includes(j)
+                                    ? "bg-[#5968E8] border-blue-20"
+                                    : "border-gray-10",
+                                "w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center",
+                                )}
+                            >
+                                {tagsIndices.includes(j) && <Check />}
+                            </div>
+
+                            <p
+                                className={cn(
+                                "select-none text-md font-normal normal-case",
+                                tagsIndices.includes(j) ? "text-gray-02" : "text-gray-10",
+                                )}
+                            >
+                                {i}
+                            </p>
+                            </div>
+                        )
+                        })}
+                    </Collapsible>
+
+                    <div className="h-7 w-full" />
+
+                    <Collapsible title={"Date Range"} className="text-medium font-bold">
+                        <div className="flex flex-col normal-case">
+                        <label className="font-semibold">Start Date</label>
+                        <DatePicker
+                            className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
+                            fDate={startDate || new Date()}
+                            fsetDateAction={setStartDate}
+                        />
+                        <label className="font-semibold">End Date</label>
+                        <DatePicker
+                            className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
+                            fDate={endDate || new Date()}
+                            fsetDateAction={setEndDate}
+                        />
+                        </div>
+                    </Collapsible>
+                    </div>
+                </aside>
+            </div>
+        </div>
     </main>
   )
 }
