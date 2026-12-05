@@ -34,7 +34,7 @@ export function ResourcesPage({ resources, tags }: ResourcesPageProps) {
   return (
     <main className="min-h-full bg-[#111] px-7 pb-20 pt-24 text-gray-02 lg:px-20 lg:pt-12">
       <div className="mx-auto max-w-7xl">
-        <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl">Resources</h1>
+        <h1 className="mb-5 hidden text-4xl font-bold tracking-tight lg:block">Resources</h1>
         <input
           aria-label="Search resources"
           type="search"
