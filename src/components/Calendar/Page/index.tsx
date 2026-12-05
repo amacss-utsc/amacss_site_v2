@@ -28,6 +28,16 @@ type CalendarPageProps = {
   month: string
 }
 
+const tagColours: Record<string, string> = {
+    "Social": "#EF4444",
+    "Special Events": "#F97316",
+    "Workshop": "#7752D8",
+    "Networking": "#00D2FF",
+}
+
+const getTagColour = (tags: string[]) =>
+  tags.map((t) => tagColours[t]).find(Boolean)
+
 const MAX_CHIPS_PER_DAY = 3
 
 const monthHref = (month: Date) =>
@@ -243,13 +253,17 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                         {/* Desktop: real chips that open the event straight away. */}
                         <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
                         {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
+                            const tagColour = getTagColour(ev.tags)
+
                             const chipClass = cn(
-                            "w-full truncate rounded-md border-l-2 px-1.5 py-1 text-left text-[11px] font-semibold transition-colors",
-                            isGoogle(ev) ? "border-emerald-400" : "border-blue-30",
+                            "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
+                            !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
                             outside
                                 ? "bg-gray-80 text-gray-20 hover:bg-gray-70"
                                 : "bg-gray-70 text-gray-02 hover:bg-gray-60",
                             )
+
+                            const chipStyle = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
 
                             return ev.eventId !== null ? (
                             <Link
@@ -258,6 +272,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 prefetch={false}
                                 title={ev.title}
                                 className={chipClass}
+                                style={chipStyle}
                             >
                                 {ev.title}
                             </Link>
@@ -267,6 +282,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 onClick={() => setSelectedKey(key)}
                                 title={ev.title}
                                 className={chipClass}
+                                style={chipStyle}
                             >
                                 {ev.title}
                             </button>
@@ -302,6 +318,12 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                     ) : (
                         <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
                         {activeEvents.map((ev, i) => {
+                            const tagColour = getTagColour(ev.tags)
+                            const eventBlock = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
+
+                            // const chipClass = cn(
+                            // "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
+                            // !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
                             const details = (
                             <>
                                 <p className="font-bold text-white">{ev.title}</p>
@@ -350,7 +372,8 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 <Link
                                     href={eventHref(ev.eventId, month)}
                                     prefetch={false}
-                                    className="block w-full rounded-xl border border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
+                                    className="block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
+                                    style={eventBlock}
                                 >
                                     {details}
                                 </Link>
