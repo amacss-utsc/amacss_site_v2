@@ -24,7 +24,6 @@ import User from "../svg/User"
 import { CompactEventImageWithLoader } from "../Events/ImageLoader"
 import { getCardImage, getEventImage } from "../Events/Details/utils"
 import { EventRibbon } from "../Events/EventRibbon"
-import { ChevronDown } from "lucide-react"
 
 type Props = {
   events: PaginatedDocs<Event>
@@ -61,8 +60,6 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
     return null
 
   const showsFilters = pathname === "/events" || pathname === "/calendar"
-
-  if (pathname === "/events") return null
 
   if (!showsFilters && !pathname.startsWith("/courses/"))
     return (
@@ -237,56 +234,6 @@ export const DesktopNav: FC = ({}) => {
     pathname === "/reset-password"
   )
     return null
-
-  if (pathname === "/events") {
-    return (
-      <nav className="relative z-30 hidden min-h-[86px] w-full items-center justify-between bg-[#111213] px-5 lg:flex lg:px-5">
-        <Link
-          href="/"
-          aria-label="AMACSS home"
-          className="flex bg-white px-2.5 py-1.5"
-        >
-          <Logo fill="#111213" width={144} height={21} />
-        </Link>
-        <ul className="flex items-center gap-8 text-[17px] text-[#eee] xl:gap-12">
-          <li>
-            <Link href="/" className="hover:text-white">
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link href="/events" className="flex items-center gap-2 hover:text-white">
-              Events <ChevronDown size={18} />
-            </Link>
-          </li>
-          <li>
-            <Link href="/calendar" className="hover:text-white">
-              Calendar
-            </Link>
-          </li>
-          <li>
-            <Link href="/resources" className="hover:text-white">
-              Resources
-            </Link>
-          </li>
-          <li>
-            <Link href="/team" className="hover:text-white">
-              Our Team
-            </Link>
-          </li>
-        </ul>
-        {user ? (
-          <Link href="/profile" className="text-[17px] text-[#eee] hover:text-white">
-            {user.firstName} {user.lastName}
-          </Link>
-        ) : (
-          <Link href="/register" className="text-[17px] text-[#eee] hover:text-white">
-            Sign Up/Log in
-          </Link>
-        )}
-      </nav>
-    )
-  }
 
   return (
     <nav className="min-h-[56px] w-full hidden lg:flex justify-between bg-gray-80 pl-9 pr-4">
