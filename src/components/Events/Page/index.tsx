@@ -4,9 +4,9 @@ import { Event } from "@/payload-types"
 import { useStateContext } from "@/providers/State"
 import { shouldShowPastBadge } from "@/utilities/pastEvent"
 import { PaginatedDocs } from "payload"
-import { ArrowDown, CalendarDays, Clock3, MapPin, Search } from "lucide-react"
+import { CalendarDays, Clock3, MapPin, Search } from "lucide-react"
 import Link from "next/link"
-import { FC, useEffect, useMemo, useRef, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { getCardImage, getEventImage } from "../Details/utils"
 import { EventImageWithLoader } from "../ImageLoader"
 import { matchesEventFilters } from "../matchesEventFilters"
@@ -60,8 +60,6 @@ const EventCornerBanner = ({ label }: { label: "PAST" | "PINNED" }) => (
 export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("All")
-  const [showScrollDown, setShowScrollDown] = useState(false)
-  const pageRef = useRef<HTMLDivElement>(null)
   const {
     setFilterOpen,
     tags: currentTags,
@@ -82,36 +80,6 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
       setTags(tags)
     }
   }, [tags, currentTags, setTags])
-
-  useEffect(() => {
-    const page = pageRef.current
-    const scrollContainer = page?.parentElement
-    if (!page || !scrollContainer) return
-
-    const updateScrollCue = () => {
-      const hasMoreContent =
-        scrollContainer.scrollHeight > scrollContainer.clientHeight + 1
-      const isAtBottom =
-        scrollContainer.scrollTop + scrollContainer.clientHeight >=
-        scrollContainer.scrollHeight - 1
-      setShowScrollDown(hasMoreContent && !isAtBottom)
-    }
-
-    const observer = new ResizeObserver(updateScrollCue)
-    observer.observe(page)
-    observer.observe(scrollContainer)
-    scrollContainer.addEventListener("scroll", updateScrollCue, {
-      passive: true,
-    })
-    window.addEventListener("resize", updateScrollCue)
-    updateScrollCue()
-
-    return () => {
-      observer.disconnect()
-      scrollContainer.removeEventListener("scroll", updateScrollCue)
-      window.removeEventListener("resize", updateScrollCue)
-    }
-  }, [])
 
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -318,25 +286,6 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
               })
             )}
           </section>
-
-          {showScrollDown && (
-            <button
-              type="button"
-              onClick={() => {
-                const scrollContainer = pageRef.current?.parentElement
-                scrollContainer?.scrollTo({
-                  top: scrollContainer.scrollHeight,
-                  behavior: "smooth",
-                })
-              }}
-              className="mx-auto mt-14 flex w-fit flex-col items-center gap-3 text-sm text-[#d1d1d1] lg:mt-14"
-            >
-              <span>Scroll down</span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5967e8] text-[#111]">
-                <ArrowDown size={22} />
-              </span>
-            </button>
-          )}
         </div>
       </main>
     </div>
