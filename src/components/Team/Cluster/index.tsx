@@ -1,10 +1,11 @@
 "use client"
 
-import React, { useMemo } from "react"
+import React, { useMemo, useRef } from "react"
 import Image from "next/image"
 import { Info } from "lucide-react"
 import type { TeamMember } from "@/data/team"
 import { cn } from "@/utilities/cn"
+import { MAX_OFFSET, useBubbleDrift } from "./useBubbleDrift"
 
 type Point = { x: number; y: number }
 
@@ -63,11 +64,8 @@ function defaultCircleSize(count: number): number {
   return 58
 }
 
-// A deterministic offset between -6px and 6px for the drift animation.
-const drift = (i: number, k: number) => `${((i * 73 + k * 151) % 13) - 6}px`
-
 // Room around the circles for their drift.
-const DRIFT_ROOM = 8
+const DRIFT_ROOM = MAX_OFFSET + 2
 
 type ClusterProps = {
   label: string
@@ -98,6 +96,9 @@ export function Cluster({
       ),
     [count, size, layout],
   )
+  const bunchRef = useRef<HTMLSpanElement>(null)
+  const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([])
+  useBubbleDrift(bunchRef, bubbleRefs, points, size)
 
   const width =
     2 * (Math.max(...points.map((p) => Math.abs(p.x))) + size / 2 + DRIFT_ROOM)
@@ -132,27 +133,26 @@ export function Cluster({
           className="absolute inset-0 rounded-lg border-2 border-[color:var(--team-border)] bg-[color:var(--team-fill)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
         />
 
-        <span aria-hidden className="relative block" style={{ width, height }}>
+        <span
+          ref={bunchRef}
+          aria-hidden
+          className="relative block"
+          style={{ width, height }}
+        >
           {points.map((point, i) => (
             <span
               key={members[i].id}
+              ref={(el) => {
+                bubbleRefs.current[i] = el
+              }}
               // The team colour shows as a ring, and behind the photo while it loads.
-              className="absolute block overflow-hidden rounded-full bg-[color:var(--team)] shadow-[0_0_0_2px_var(--team)] motion-safe:animate-team-drift"
-              style={
-                {
-                  width: size,
-                  height: size,
-                  left: width / 2 + point.x - size / 2,
-                  top: height / 2 + point.y - size / 2,
-                  animationDelay: `-${(i * 3.7) % 24}s`,
-                  "--drift-ax": drift(i, 1),
-                  "--drift-ay": drift(i, 2),
-                  "--drift-bx": drift(i, 3),
-                  "--drift-by": drift(i, 4),
-                  "--drift-cx": drift(i, 5),
-                  "--drift-cy": drift(i, 6),
-                } as React.CSSProperties
-              }
+              className="absolute block overflow-hidden rounded-full bg-[color:var(--team)] shadow-[0_0_0_2px_var(--team)] will-change-transform"
+              style={{
+                width: size,
+                height: size,
+                left: width / 2 + point.x - size / 2,
+                top: height / 2 + point.y - size / 2,
+              }}
             >
               <Image
                 src={members[i].photo.src}

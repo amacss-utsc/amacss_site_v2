@@ -47,7 +47,6 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         bob: 'bob 2s ease-in-out infinite',
-        'team-drift': 'team-drift 24s linear infinite',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -107,25 +106,6 @@ export default {
         bob: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-10px)' },
-        },
-        // A slow, wandering drift. Each circle sets its own --drift-* offsets.
-        'team-drift': {
-          '0%, 100%': {
-            transform: 'translate3d(0, 0, 0)',
-            animationTimingFunction: 'ease-in-out',
-          },
-          '25%': {
-            transform: 'translate3d(var(--drift-ax), var(--drift-ay), 0)',
-            animationTimingFunction: 'ease-in-out',
-          },
-          '50%': {
-            transform: 'translate3d(var(--drift-bx), var(--drift-by), 0)',
-            animationTimingFunction: 'ease-in-out',
-          },
-          '75%': {
-            transform: 'translate3d(var(--drift-cx), var(--drift-cy), 0)',
-            animationTimingFunction: 'ease-in-out',
-          },
         },
       },
       transitionProperty: {
