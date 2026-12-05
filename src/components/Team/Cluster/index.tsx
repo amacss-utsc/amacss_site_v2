@@ -1,6 +1,8 @@
 "use client"
 
 import React, { useMemo } from "react"
+import Image from "next/image"
+import type { TeamMember } from "@/data/team"
 import { cn } from "@/utilities/cn"
 
 type Point = { x: number; y: number }
@@ -69,7 +71,7 @@ const DRIFT_ROOM = 8
 type ClusterProps = {
   label: string
   color: string
-  count: number
+  members: TeamMember[]
   circleSize?: number
   layout?: ClusterLayout
   /** Fit the hover box to the circles instead of the design's 290×260 box. */
@@ -80,12 +82,13 @@ type ClusterProps = {
 export function Cluster({
   label,
   color,
-  count,
+  members,
   circleSize,
   layout = "bunch",
   compact = false,
   onSelect,
 }: ClusterProps) {
+  const count = members.length
   const size = circleSize ?? defaultCircleSize(count)
   const points = useMemo(
     () =>
@@ -131,8 +134,9 @@ export function Cluster({
         <span aria-hidden className="relative block" style={{ width, height }}>
           {points.map((point, i) => (
             <span
-              key={i}
-              className="absolute block rounded-full bg-[color:var(--team)] motion-safe:animate-team-drift"
+              key={members[i].id}
+              // The team colour shows as a ring, and behind the photo while it loads.
+              className="absolute block overflow-hidden rounded-full bg-[color:var(--team)] shadow-[0_0_0_2px_var(--team)] motion-safe:animate-team-drift"
               style={
                 {
                   width: size,
@@ -148,7 +152,15 @@ export function Cluster({
                   "--drift-cy": drift(i, 6),
                 } as React.CSSProperties
               }
-            />
+            >
+              <Image
+                src={members[i].photo.src}
+                alt=""
+                fill
+                sizes={`${size}px`}
+                className="object-cover"
+              />
+            </span>
           ))}
         </span>
 

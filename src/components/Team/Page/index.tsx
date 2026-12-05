@@ -111,7 +111,7 @@ export function TeamPageClient({ subteams }: TeamPageClientProps) {
               key={group.id}
               label={group.label}
               color={group.color}
-              count={group.members.length}
+              members={group.members}
               circleSize={LEADERSHIP[group.name].circleSize}
               layout={LEADERSHIP[group.name].layout}
               compact
@@ -129,7 +129,7 @@ export function TeamPageClient({ subteams }: TeamPageClientProps) {
               key={group.id}
               label={group.label}
               color={group.color}
-              count={group.members.length}
+              members={group.members}
               onSelect={() => openGroup(group)}
             />
           ))}
