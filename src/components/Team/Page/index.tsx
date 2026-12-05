@@ -46,18 +46,23 @@ const isSeniorVicePresident = (role: string) =>
 function toGroup(department: TeamDepartment): TeamGroup {
   const seen = new Set<string>()
   const members: TeamMember[] = []
-  for (const member of [...department.priorityMembers, ...department.members]) {
-    if (seen.has(member.id)) continue
-    // SVPs appear only with the other SVPs, not in the subteams they lead.
-    if (
-      department.name !== SVP_DEPARTMENT &&
-      isSeniorVicePresident(member.role)
-    ) {
-      continue
+  const add = (list: TeamMember[]) => {
+    for (const member of list) {
+      if (seen.has(member.id)) continue
+      // SVPs appear only with the other SVPs, not in the subteams they lead.
+      if (
+        department.name !== SVP_DEPARTMENT &&
+        isSeniorVicePresident(member.role)
+      ) {
+        continue
+      }
+      seen.add(member.id)
+      members.push(member)
     }
-    seen.add(member.id)
-    members.push(member)
   }
+  add(department.priorityMembers)
+  const leaderCount = members.length
+  add(department.members)
 
   return {
     id: department.id,
@@ -65,6 +70,7 @@ function toGroup(department: TeamDepartment): TeamGroup {
     label: LEADERSHIP[department.name]?.label ?? department.name,
     color: departmentColor(department.name),
     members,
+    leaderCount,
   }
 }
 
@@ -112,6 +118,7 @@ export function TeamPageClient({ subteams }: TeamPageClientProps) {
               label={group.label}
               color={group.color}
               members={group.members}
+              leaderCount={group.leaderCount}
               circleSize={LEADERSHIP[group.name].circleSize}
               layout={LEADERSHIP[group.name].layout}
               compact
@@ -130,6 +137,7 @@ export function TeamPageClient({ subteams }: TeamPageClientProps) {
               label={group.label}
               color={group.color}
               members={group.members}
+              leaderCount={group.leaderCount}
               onSelect={() => openGroup(group)}
             />
           ))}

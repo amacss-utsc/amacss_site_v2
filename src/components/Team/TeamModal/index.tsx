@@ -19,7 +19,10 @@ export type TeamGroup = {
   name: string
   label: string
   color: string
+  /** The department's priority members first, as on the original team page. */
   members: TeamMember[]
+  /** How many of `members` are priority members (the vice-presidents). */
+  leaderCount: number
 }
 
 type TeamModalProps = {

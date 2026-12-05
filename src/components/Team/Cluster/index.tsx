@@ -14,25 +14,45 @@ export type ClusterLayout = "bunch" | "row"
 /** Packs `count` circles of diameter `size` into a round bunch: take the
  * points of a hexagonal grid closest to a slightly off-centre origin (the
  * offset keeps small bunches from being lopsided), then nudge each one a
- * little so the bunch looks hand-placed.
+ * little so the bunch looks hand-placed. The points are returned in reading
+ * order, top row first and left to right, so the department's first
+ * `leaders` members (its vice-presidents) sit at the top, as in the original
+ * team page. If the top row is too short for them, the bunch is drawn upside
+ * down when that gives a longer top row.
  */
-function bunchLayout(count: number, size: number): Point[] {
+function bunchLayout(count: number, size: number, leaders: number): Point[] {
   const spacing = size * 1.2
   const rings = Math.ceil(Math.sqrt(count)) + 1
   const origin = { x: 0.13 * spacing, y: 0.29 * spacing }
-  const lattice: (Point & { distance: number })[] = []
+  const lattice: (Point & { row: number; distance: number })[] = []
   for (let q = -rings; q <= rings; q++) {
     for (let r = -rings; r <= rings; r++) {
       const x = spacing * (q + r / 2)
       const y = ((spacing * Math.sqrt(3)) / 2) * r
-      lattice.push({ x, y, distance: Math.hypot(x - origin.x, y - origin.y) })
+      lattice.push({
+        x,
+        y,
+        row: r,
+        distance: Math.hypot(x - origin.x, y - origin.y),
+      })
     }
   }
   lattice.sort((a, b) => a.distance - b.distance)
+  let slots = lattice.slice(0, count)
+
+  const rows = slots.map((p) => p.row)
+  const rowLength = (row: number) => rows.filter((r) => r === row).length
+  const top = rowLength(Math.max(...rows))
+  const bottom = rowLength(Math.min(...rows))
+  if (top < leaders && bottom > top) {
+    slots = slots.map((p) => ({ ...p, y: -p.y, row: -p.row }))
+  }
+  // y is flipped below, so the highest row is drawn at the top.
+  slots.sort((a, b) => b.row - a.row || a.x - b.x)
 
   const jitter = (seed: number) =>
     (((seed * 7919) % 13) / 12 - 0.5) * size * 0.12
-  return lattice.slice(0, count).map((p, i) => ({
+  return slots.map((p, i) => ({
     x: p.x + jitter(i + 1),
     y: -p.y + jitter(i + 5),
   }))
@@ -70,7 +90,9 @@ const DRIFT_ROOM = MAX_OFFSET + 2
 type ClusterProps = {
   label: string
   color: string
+  /** In display order: the first `leaderCount` are placed on the top row. */
   members: TeamMember[]
+  leaderCount?: number
   circleSize?: number
   layout?: ClusterLayout
   /** Fit the hover box to the circles instead of the design's 290×260 box. */
@@ -82,6 +104,7 @@ export function Cluster({
   label,
   color,
   members,
+  leaderCount = 0,
   circleSize,
   layout = "bunch",
   compact = false,
@@ -92,9 +115,11 @@ export function Cluster({
   const points = useMemo(
     () =>
       centred(
-        layout === "row" ? rowLayout(count, size) : bunchLayout(count, size),
+        layout === "row"
+          ? rowLayout(count, size)
+          : bunchLayout(count, size, leaderCount),
       ),
-    [count, size, layout],
+    [count, size, layout, leaderCount],
   )
   const bunchRef = useRef<HTMLSpanElement>(null)
   const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([])
