@@ -3,6 +3,7 @@
 import { SiteFooter } from "@/components/SiteFooter"
 import { Event } from "@/payload-types"
 import { useStateContext } from "@/providers/State"
+import { shouldShowPastBadge } from "@/utilities/pastEvent"
 import { PaginatedDocs } from "payload"
 import { ArrowDown, CalendarDays, Clock3, MapPin, Search } from "lucide-react"
 import Link from "next/link"
@@ -39,12 +40,7 @@ const eventTags = (event: Event) =>
     .map((tag) => (typeof tag === "number" ? "" : tag.eventTag))
     .filter(Boolean)
 
-const eventDayInToronto = (value: string) =>
-  new Date(value).toLocaleDateString("en-CA", { timeZone: "America/Toronto" })
-
-const isPastEvent = (event: Event) =>
-  eventDayInToronto(event.endDate || event.date) <
-  eventDayInToronto(new Date().toISOString())
+const isPastEvent = (event: Event) => shouldShowPastBadge(event)
 
 const formatEventDate = (value: string) =>
   new Date(value).toLocaleDateString("en-US", {
@@ -67,7 +63,9 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
     tagsIndices,
     setTagsIndices,
     startDate,
+    setStartDate,
     endDate,
+    setEndDate,
   } = useStateContext()
 
   useEffect(() => {
@@ -174,13 +172,27 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
         <div className="mx-auto max-w-[1320px]">
           <div className="mb-8 flex items-center justify-between lg:mb-10">
             <h1 className="text-2xl font-bold lg:text-[26px]">Events</h1>
-            <button
-              type="button"
-              onClick={() => setFilterOpen(true)}
-              className="rounded-full border border-[#777] px-4 py-2 text-sm text-[#ddd] lg:hidden"
-            >
-              Filters
-            </button>
+            <div className="flex items-center gap-3">
+              {(startDate || endDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStartDate(undefined)
+                    setEndDate(undefined)
+                  }}
+                  className="text-sm text-[#bdbdbd] underline decoration-[#777] underline-offset-4 hover:text-white"
+                >
+                  Clear date range
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setFilterOpen(true)}
+                className="rounded-full border border-[#777] px-4 py-2 text-sm text-[#ddd] lg:hidden"
+              >
+                Filters
+              </button>
+            </div>
           </div>
 
           <label className="flex h-11 items-center gap-3 border border-[#8b8b8b] bg-[#1d1d1d] px-4 text-[#aaa] focus-within:border-white">
