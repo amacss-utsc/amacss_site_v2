@@ -5,7 +5,7 @@ import Image from "next/image"
 import { Info } from "lucide-react"
 import type { TeamMember } from "@/data/team"
 import { cn } from "@/utilities/cn"
-import { MAX_OFFSET, useBubbleDrift } from "./useBubbleDrift"
+import { MAX_OFFSET, seedFrom, useBubbleDrift } from "./useBubbleDrift"
 
 type Point = { x: number; y: number }
 
@@ -98,7 +98,7 @@ export function Cluster({
   )
   const bunchRef = useRef<HTMLSpanElement>(null)
   const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([])
-  useBubbleDrift(bunchRef, bubbleRefs, points, size)
+  useBubbleDrift(bunchRef, bubbleRefs, points, size, seedFrom(label))
 
   const width =
     2 * (Math.max(...points.map((p) => Math.abs(p.x))) + size / 2 + DRIFT_ROOM)

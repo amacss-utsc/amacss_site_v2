@@ -42,12 +42,18 @@ function hash(...values: number[]): number {
   return h >>> 0
 }
 
-// A deterministic pseudo-random number in [0, 1) for bubble `i`, slot `k`.
-const seeded = (i: number, k: number) => hash(i, k) / 0x100000000
+/** A deterministic seed for a cluster, from its name. */
+export function seedFrom(text: string): number {
+  return hash(...Array.from(text, (char) => char.charCodeAt(0)))
+}
 
-function createBubble(i: number): Bubble {
-  const frequency = (k: number) => (2 * Math.PI) / (6 + seeded(i, k) * 6)
-  const phase = (k: number) => seeded(i, k) * 2 * Math.PI
+// A deterministic pseudo-random number in [0, 1) for bubble `i`, slot `k`.
+const seeded = (seed: number, i: number, k: number) =>
+  hash(seed, i, k) / 0x100000000
+
+function createBubble(seed: number, i: number): Bubble {
+  const frequency = (k: number) => (2 * Math.PI) / (6 + seeded(seed, i, k) * 6)
+  const phase = (k: number) => seeded(seed, i, k) * 2 * Math.PI
   return {
     x: 0,
     y: 0,
@@ -71,13 +77,15 @@ export function useBubbleDrift(
   elements: RefObject<(HTMLElement | null)[]>,
   homes: Point[],
   size: number,
+  /** Gives each cluster its own motion; see seedFrom. */
+  seed: number,
 ) {
   useEffect(() => {
     const root = container.current
     if (!root) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
-    const bubbles = homes.map((_, i) => createBubble(i))
+    const bubbles = homes.map((_, i) => createBubble(seed, i))
     const minDistance = size + GAP
     let frame = 0
     let last = 0
@@ -165,5 +173,5 @@ export function useBubbleDrift(
       observer.disconnect()
       stop()
     }
-  }, [container, elements, homes, size])
+  }, [container, elements, homes, size, seed])
 }
