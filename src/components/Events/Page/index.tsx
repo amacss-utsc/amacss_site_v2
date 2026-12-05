@@ -8,7 +8,6 @@ import { PaginatedDocs } from "payload"
 import { ArrowDown, CalendarDays, Clock3, MapPin, Search } from "lucide-react"
 import Link from "next/link"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
-import { EventRibbon } from "../EventRibbon"
 import { getCardImage, getEventImage } from "../Details/utils"
 import { EventImageWithLoader } from "../ImageLoader"
 import { matchesEventFilters } from "../matchesEventFilters"
@@ -49,6 +48,15 @@ const formatEventDate = (value: string) =>
     day: "numeric",
     timeZone: "America/Toronto",
   })
+
+const EventCornerBanner = ({ label }: { label: "PAST" | "PINNED" }) => (
+  <span
+    className={`absolute -left-[30px] top-[21px] z-10 flex h-7 w-[136px] -rotate-45 items-center justify-center text-[10px] font-bold tracking-wider shadow-sm ${label === "PAST" ? "bg-gray-30 text-white" : "bg-[#f0c341] text-[#111213]"}`}
+    aria-label={`${label.toLowerCase()} event`}
+  >
+    {label}
+  </span>
+)
 
 export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
   const [search, setSearch] = useState("")
@@ -240,6 +248,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
                     : null
                 const past = isPastEvent(event)
                 const pinned = ribbon?.toLowerCase() === "pinned"
+                const cornerBanner = past ? "PAST" : pinned ? "PINNED" : null
                 const time =
                   [event.startTime, event.endTime]
                     .filter(Boolean)
@@ -250,13 +259,6 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
                     key={event.id}
                     className={`relative flex min-h-[230px] gap-3 border border-[#343a40] p-2 sm:min-h-[246px] sm:gap-3 lg:min-h-[262px] lg:gap-2.5 ${past ? "bg-[#202123]" : "bg-transparent"}`}
                   >
-                    {pinned && (
-                      <span
-                        className="absolute -left-2 -top-2 z-10 h-12 w-20 -rotate-45 bg-[#f0c341]"
-                        aria-label="Pinned event"
-                      />
-                    )}
-                    {(!pinned || past) && <EventRibbon event={event} />}
                     <Link
                       href={`/events/${event.id}`}
                       prefetch={false}
@@ -271,6 +273,9 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
                         containerClassName="h-full w-full"
                         className={`h-full w-full object-contain transition-transform duration-300 hover:scale-105 ${past ? "grayscale-[18%] opacity-80" : ""}`}
                       />
+                      {cornerBanner && (
+                        <EventCornerBanner label={cornerBanner} />
+                      )}
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col py-1 pr-0.5">
                       <span
