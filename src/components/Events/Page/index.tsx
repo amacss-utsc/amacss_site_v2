@@ -141,7 +141,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
   }
 
   return (
-    <div ref={pageRef}>
+    <div>
       <main className="min-h-screen bg-[#111213] px-5 pb-14 pt-24 text-[#f3f3f3] sm:px-8 lg:min-h-[70vh] lg:px-[4.3%] lg:pb-16 lg:pt-12">
         <div className="mx-auto max-w-[1320px]">
           <div className="mb-8 flex items-center justify-between lg:mb-10">
