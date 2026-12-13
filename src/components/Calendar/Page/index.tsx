@@ -7,7 +7,7 @@ import { cn } from "@/utilities/cn"
 import { addMonths, format, isSameMonth } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
-import { FC, useEffect, useMemo, useState } from "react"
+import React, { FC, useEffect, useMemo, useState } from "react"
 import type { CalendarItem } from "../items"
 import Collapsible from "../../Collapsible"
 import Check from "../../svg/Check"
@@ -22,6 +22,7 @@ import {
   parseMonthParam,
   zonedDayKey,
 } from "../utils"
+import styles from "../EventShine.module.css"
 
 type CalendarPageProps = {
   events: CalendarItem[]
@@ -163,7 +164,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
             </header>
 
             {hasGoogleEvents && (
-                <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] font-semibold uppercase text-gray-10">
+                <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-gray-10">
                 <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-blue-30" />
                     Club events
@@ -205,7 +206,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                         outside
                             ? "border-gray-70"
                             : "border-gray-40",
-                        isActive && "border-[#5968E8] bg-gray-70",
+                        isActive && "border-[#5968E8] bg-gray-80",
                         )}
                     >
                         {/* The whole cell is the tap target at every breakpoint; the
@@ -225,7 +226,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                             "pointer-events-none relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full text-xs font-bold lg:self-start lg:text-sm",
                             outside ? "text-gray-30" : "text-gray-02",
                             isToday && "text-white lg:bg-[#5968E8]",
-                            !isToday && "lg:group-hover:bg-gray-60",
+                            !isToday && "lg:group-hover:bg-[#5968E8]/50",
                         )}
                         >
                         {format(day, "d")}
@@ -243,7 +244,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                     ? "bg-gray-30"
                                     : isGoogle(ev)
                                     ? "bg-emerald-400"
-                                    : "bg-blue-20",
+                                    : "bg-[#5968E8]",
                                 )}
                             />
                             ))}
@@ -253,17 +254,19 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                         {/* Desktop: real chips that open the event straight away. */}
                         <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
                         {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
-                            const tagColour = getTagColour(ev.tags)
+                            const tagColour = getTagColour(ev.tags) ?? "34d399"
 
                             const chipClass = cn(
                             "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
                             !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
                             outside
-                                ? "bg-gray-80 text-gray-20 hover:bg-gray-70"
-                                : "bg-gray-70 text-gray-02 hover:bg-gray-60",
+                                ? "bg-gray-80 text-gray-20"
+                                : "bg-gray-70 text-gray-02",
                             )
 
-                            const chipStyle = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
+                            const chipStyle = tagColour ? { borderLeftColor: tagColour, 
+                                backgroundColor: `color-mix(in srgb, ${tagColour} 15%, transparent)` 
+                            } : { borderLeftColor: "border-emerald-400" }
 
                             return ev.eventId !== null ? (
                             <Link
@@ -271,8 +274,8 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 href={eventHref(ev.eventId, month)}
                                 prefetch={false}
                                 title={ev.title}
-                                className={chipClass}
                                 style={chipStyle}
+                                className={chipClass}
                             >
                                 {ev.title}
                             </Link>
@@ -281,8 +284,8 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 key={`${ev.id}-${i}`}
                                 onClick={() => setSelectedKey(key)}
                                 title={ev.title}
-                                className={chipClass}
                                 style={chipStyle}
+                                className={chipClass}
                             >
                                 {ev.title}
                             </button>
@@ -318,7 +321,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                     ) : (
                         <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
                         {activeEvents.map((ev, i) => {
-                            const tagColour = getTagColour(ev.tags)
+                            const tagColour = getTagColour(ev.tags) ?? "34d399"
                             const eventBlock = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
 
                             // const chipClass = cn(
@@ -331,8 +334,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 {ev.timeLabel && (
                                 <p
                                     className={cn(
-                                    "mt-0.5 text-xs font-semibold",
-                                    isGoogle(ev) ? "text-emerald-300" : "text-blue-10",
+                                    "mt-0.5 text-xs font-semibold text-gray-05"
                                     )}
                                 >
                                     {ev.timeLabel}
@@ -372,9 +374,12 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 <Link
                                     href={eventHref(ev.eventId, month)}
                                     prefetch={false}
-                                    className="block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:border-blue-30 hover:bg-gray-70 lg:bg-gray-90"
-                                    style={eventBlock}
+                                    style={{...eventBlock, "--tag": tagColour} as React.CSSProperties}
+                                    className={cn(styles.card, "block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:bg-[color-mix(in_srgb,_var(--tag)_10%,_transparent)] active:border-[var(--tag)] lg:bg-gray-90")}
                                 >
+                                    <svg className={styles.trace} aria-hidden="true">
+                                        <rect width="100%" height="100%" rx="12" ry="12" pathLength="100" />
+                                    </svg>
                                     {details}
                                 </Link>
                                 ) : (
