@@ -24,16 +24,6 @@ import {
 } from "../utils"
 import styles from "../EventShine.module.css"
 
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "../../ui/drawer"
-
 type CalendarPageProps = {
   events: CalendarItem[]
   month: string
