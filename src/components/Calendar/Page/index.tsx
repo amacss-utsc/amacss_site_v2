@@ -4,7 +4,7 @@ import { matchesDateAndTags } from "@/components/Events/matchesEventFilters"
 import Filter from "@/components/svg/Filter"
 import { useStateContext } from "@/providers/State"
 import { cn } from "@/utilities/cn"
-import { addMonths, format, isSameMonth } from "date-fns"
+import { addMonths, eachDayOfInterval, format, isSameMonth, startOfWeek, endOfWeek } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import React, { FC, useEffect, useMemo, useState } from "react"
@@ -53,60 +53,142 @@ const eventHref = (eventId: number, month: string) =>
 const isGoogle = (item: CalendarItem) => item.source === "google"
 
 export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
-  const { 
-    setFilterOpen, 
-    tags,
-    setTags,
-    tagsIndices,
-    setTagsIndices,
-    startDate,
-    setStartDate,
-    endDate,
-    setEndDate } 
-    = useStateContext()
+    const { 
+        setFilterOpen, 
+        tags,
+        setTags,
+        tagsIndices,
+        setTagsIndices,
+        startDate,
+        setStartDate,
+        endDate,
+        setEndDate } 
+        = useStateContext()
 
-  const monthDate = useMemo(() => parseMonthParam(month), [month])
-  const days = useMemo(() => monthGridDays(monthDate), [monthDate])
+    const monthDate = useMemo(() => parseMonthParam(month), [month])
+    const days = useMemo(() => monthGridDays(monthDate), [monthDate])
 
-  const filteredEvents = useMemo(
-    () =>
-      events.filter((item) =>
-        matchesDateAndTags(new Date(item.start), item.tags, {
-          tags,
-          tagsIndices,
-          startDate,
-          endDate,
-        }),
-      ),
-    [events, tags, tagsIndices, startDate, endDate],
-  )
+    const filteredEvents = useMemo(
+        () =>
+        events.filter((item) =>
+            matchesDateAndTags(new Date(item.start), item.tags, {
+            tags,
+            tagsIndices,
+            startDate,
+            endDate,
+            }),
+        ),
+        [events, tags, tagsIndices, startDate, endDate],
+    )
 
-  const byDay = useMemo(() => groupEventsByDay(filteredEvents), [filteredEvents])
+    const byDay = useMemo(() => groupEventsByDay(filteredEvents), [filteredEvents])
 
-  // Resolved after mount so the server and the browser can't disagree on what
-  // "today" is while hydrating.
-  const [today, setToday] = useState<string | null>(null)
+    // Resolved after mount so the server and the browser can't disagree on what
+    // "today" is while hydrating.
+    const [today, setToday] = useState<string | null>(null)
 
-  useEffect(() => setToday(zonedDayKey(new Date())), [])
+    useEffect(() => setToday(zonedDayKey(new Date())), [])
 
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [syncedMonth, setSyncedMonth] = useState(month)
+    const [selectedKey, setSelectedKey] = useState<string | null>(null)
+    const [syncedMonth, setSyncedMonth] = useState(month)
 
-  // Moving to another month drops a selection that no longer exists there.
-  if (syncedMonth !== month) {
-    setSyncedMonth(month)
-    setSelectedKey(null)
-  }
+    // Moving to another month drops a selection that no longer exists there.
+    if (syncedMonth !== month) {
+        setSyncedMonth(month)
+        setSelectedKey(null)
+    }
 
-  const activeKey =
-    selectedKey ??
-    (today && isSameMonth(dayFromKey(today), monthDate)
-      ? today
-      : dayKey(monthDate))
+    const activeKey =
+        selectedKey ??
+        (today && isSameMonth(dayFromKey(today), monthDate)
+        ? today
+        : dayKey(monthDate))
 
-  const activeDay = dayFromKey(activeKey)
-  const activeEvents = byDay.get(activeKey) ?? []
-  const hasGoogleEvents = events.some(isGoogle)
+    const activeDay = dayFromKey(activeKey)
+    const activeEvents = byDay.get(activeKey) ?? []
+
+    // to display weeks instead
+    const activeWeek = useMemo(() => {
+        const day = dayFromKey(activeKey)
+        return eachDayOfInterval({
+            start: startOfWeek(day, { weekStartsOn: 0 }), // sunday
+            end: endOfWeek(day, { weekStartsOn: 0 })
+        })
+    }, [activeKey])
+    const weekGroups = activeWeek.map((day) => {
+        const key = dayKey(day)
+        return { day, key, events: byDay.get(key) ?? [] }
+    }).filter((g) => g.events.length > 0)
+
+    const hasGoogleEvents = events.some(isGoogle)
+    const eventCard = (ev: CalendarItem, i: number) => {
+        const tagColour = getTagColour(ev.tags) ?? "#34d399"
+        const eventBlock = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
+
+        const details = (
+            <>
+                <p className="font-bold text-white">{ev.title}</p>
+
+                {ev.timeLabel && (
+                <p
+                    className={cn(
+                    "mt-0.5 text-xs font-semibold text-gray-05"
+                    )}
+                >
+                    {ev.timeLabel}
+                </p>
+                )}
+
+                {ev.location && (
+                <p className="mt-0.5 text-xs text-gray-05">
+                    {ev.location}
+                </p>
+                )}
+
+                {ev.summary && (
+                <p className="mt-1 text-xs text-gray-10 line-clamp-2">
+                    {ev.summary}
+                </p>
+                )}
+
+                {ev.tags.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                    {ev.tags.map((t) => (
+                    <span
+                        key={t}
+                        className="rounded-md border border-gray-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-10"
+                    >
+                        {t}
+                    </span>
+                    ))}
+                </div>
+                )}
+            </>
+        )
+        return (
+            <li key={`${ev.id}-${i}`}>
+                {ev.eventId !== null ? (
+                <Link
+                    href={eventHref(ev.eventId, month)}
+                    prefetch={false}
+                    style={{...eventBlock, "--tag": tagColour} as React.CSSProperties}
+                    className={cn(styles.card, "block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:bg-[color-mix(in_srgb,_var(--tag)_10%,_transparent)] active:border-[var(--tag)] lg:bg-gray-90")}
+                >
+                    <svg className={styles.trace} aria-hidden="true">
+                        <rect width="100%" height="100%" rx="12" ry="12" pathLength="100" />
+                    </svg>
+                    {details}
+                </Link>
+                ) : (
+                <div className="w-full rounded-xl border border-l-2 border-gray-50 border-l-emerald-400 bg-gray-80 p-3 text-left lg:bg-gray-90">
+                    {details}
+                </div>
+                )}
+            </li>
+        )
+    }
+
+    const displayWeekEvents = selectedKey === null
 
   return (
     <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full overflow-x-hidden">
@@ -120,39 +202,39 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 </h1>
 
 
-                <header className="flex flex-wrap items-center justify-center gap-3 mb-5">
+                <header className="flex flex-wrap flex-col items-center justify-center gap-3 mb-5">
 
                     <div className="flex items-center gap-8">
-                    <Link
-                        href={monthHref(addMonths(monthDate, -1))}
-                        scroll={false}
-                        aria-label="Previous month"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
-                    >
-                        <ChevronLeft className="h-4 w-4" />
-                    </Link>
+                        <Link
+                            href={monthHref(addMonths(monthDate, -1))}
+                            scroll={false}
+                            aria-label="Previous month"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
+                        >
+                            <ChevronLeft className="h-4 w-4" />
+                        </Link>
 
-                        <p className="text-2xl lg:text-2xl font-medium text-white">
-                        {format(monthDate, "MMMM yyyy")}
-                        </p>
-                    {/* <Link
-                        href="/calendar"
-                        scroll={false}
-                        onClick={() => setSelectedKey(today)}
-                        className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
-                    >
-                        yo i'm ngl idk what to do with this but it seems pretty helpful
+                            <p className="text-2xl lg:text-2xl font-medium text-white">
+                            {format(monthDate, "MMMM yyyy")}
+                            </p>
+                        {/* <Link
+                            href="/calendar"
+                            scroll={false}
+                            onClick={() => setSelectedKey(today)}
+                            className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
+                        >
+                            yo i'm ngl idk what to do with this but it seems pretty helpful
 
-                    </Link> */}
+                        </Link> */}
 
-                    <Link
-                        href={monthHref(addMonths(monthDate, 1))}
-                        scroll={false}
-                        aria-label="Next month"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
-                    >
-                        <ChevronRight className="h-4 w-4" />
-                    </Link>
+                        <Link
+                            href={monthHref(addMonths(monthDate, 1))}
+                            scroll={false}
+                            aria-label="Next month"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-50 text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
+                        >
+                            <ChevronRight className="h-4 w-4" />
+                        </Link>
                     </div>
                 </header>
 
@@ -247,7 +329,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                             {/* Desktop: real chips that open the event straight away. */}
                             <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
                             {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
-                                const tagColour = getTagColour(ev.tags) ?? "34d399"
+                                const tagColour = getTagColour(ev.tags) ?? "#34d399"
 
                                 const chipClass = cn(
                                 "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
@@ -304,87 +386,58 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
             {/* Right column: events and filters*/}
             <div className="flex flex-col gap-5 lg:h-full mt-6 lg:mt-0 max-h-[800px]">
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 px-5 pt-5 lg:pb-5 overflow-y-auto">
-                    {/* will need to change this to weekly events */}
-                    <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
-                        {format(activeDay, "EEEE, MMMM d")}
-                    </h2>
 
-                    {activeEvents.length === 0 ? (
-                        <p className="text-sm text-gray-20 pb-6">Nothing scheduled.</p>
-                    ) : (
-                        <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
-                        {activeEvents.map((ev, i) => {
-                            const tagColour = getTagColour(ev.tags) ?? "34d399"
-                            const eventBlock = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
-
-                            // const chipClass = cn(
-                            // "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
-                            // !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
-                            const details = (
+                    {
+                        displayWeekEvents ? (
                             <>
-                                <p className="font-bold text-white">{ev.title}</p>
+                                <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
+                                    Week of {format(activeWeek[0], "MMM d")} – {format(activeWeek[6], "MMM d")}
+                                </h2>
 
-                                {ev.timeLabel && (
-                                <p
-                                    className={cn(
-                                    "mt-0.5 text-xs font-semibold text-gray-05"
-                                    )}
-                                >
-                                    {ev.timeLabel}
-                                </p>
-                                )}
+                                {weekGroups.length === 0 ? (
+                                    <div>
+                                        <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
+                                            {format(activeDay, "EEEE, MMMM d")}
+                                        </h2>
+                                    <p className="text-sm text-gray-20 pb-6">Nothing scheduled.</p>
 
-                                {ev.location && (
-                                <p className="mt-0.5 text-xs text-gray-05">
-                                    {ev.location}
-                                </p>
-                                )}
-
-                                {ev.summary && (
-                                <p className="mt-1 text-xs text-gray-10 line-clamp-2">
-                                    {ev.summary}
-                                </p>
-                                )}
-
-                                {ev.tags.length > 0 && (
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                    {ev.tags.map((t) => (
-                                    <span
-                                        key={t}
-                                        className="rounded-md border border-gray-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-10"
-                                    >
-                                        {t}
-                                    </span>
+                                    </div>
+                                ) : (
+                                    <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
+                                    {weekGroups.map(({ day, key, events }) => (
+                                        <div key={key}>
+                                            <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
+                                                {format(day, "EEEE, MMMM d")}
+                                            </h2>
+                                            <ul className="space-y-2 pb-5">{events.map(eventCard)}</ul>
+                                        </div>
                                     ))}
-                                </div>
+                                    </ul>
                                 )}
                             </>
-                            )
-
-                            return (
-                            <li key={`${ev.id}-${i}`}>
-                                {ev.eventId !== null ? (
-                                <Link
-                                    href={eventHref(ev.eventId, month)}
-                                    prefetch={false}
-                                    style={{...eventBlock, "--tag": tagColour} as React.CSSProperties}
-                                    className={cn(styles.card, "block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:bg-[color-mix(in_srgb,_var(--tag)_10%,_transparent)] active:border-[var(--tag)] lg:bg-gray-90")}
-                                >
-                                    <svg className={styles.trace} aria-hidden="true">
-                                        <rect width="100%" height="100%" rx="12" ry="12" pathLength="100" />
-                                    </svg>
-                                    {details}
-                                </Link>
-                                ) : (
-                                <div className="w-full rounded-xl border border-l-2 border-gray-50 border-l-emerald-400 bg-gray-80 p-3 text-left lg:bg-gray-90">
-                                    {details}
+                        ) : (
+                            <>
+                                <div className="mb-3 flex flex-col gap-2 justify-between">
+                                    <h2 className="text-sm font-bold uppercase text-gray-10 text-left">
+                                        {format(activeDay, "EEEE, MMMM d")}
+                                    </h2>
+                                    <button
+                                        onClick={() => setSelectedKey(null)}
+                                        className="text-[11px] font-bold uppercase text-gray-20 hover:text-white text-left"
+                                    >
+                                        return to this week's view
+                                    </button>
                                 </div>
+
+                                {activeEvents.length === 0 ? (
+                                <p className="text-sm text-gray-20 pb-6">Nothing scheduled.</p>
+                                ) : (
+                                <ul className="flex flex-col gap-2 pb-6 lg:pb-0">{activeEvents.map(eventCard)}</ul>
                                 )}
-                            </li>
-                            )
-                        })}
-                        </ul>
-                    )}
+                            </>
+                        )
+                    }
+
                 
                 </aside>
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 p-5 overflow-y-auto">
