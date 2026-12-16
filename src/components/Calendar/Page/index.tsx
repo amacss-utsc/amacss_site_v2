@@ -396,11 +396,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
 
                                 {weekGroups.length === 0 ? (
                                     <div>
-                                        <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
-                                            {format(activeDay, "EEEE, MMMM d")}
-                                        </h2>
                                     <p className="text-sm text-gray-20 pb-6">Nothing scheduled.</p>
-
                                     </div>
                                 ) : (
                                     <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
