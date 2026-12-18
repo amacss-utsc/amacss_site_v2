@@ -52,6 +52,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
   }, [tags, cTags, setTags])
 
   if (
+    pathname === "/" ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/forgot-password" ||
