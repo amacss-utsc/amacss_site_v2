@@ -4,11 +4,11 @@ import Link from "next/link"
 
 // Image opacity, focal point and bottom shade match each card in the Figma frame.
 const CARDS = [
-  { title: "Events", href: "/events", blurb: "Workshops and socials", image: "card-events.jpg", opacity: "opacity-70", position: "object-center", shade: "" },
-  { title: "Calendar", href: "/calendar", blurb: "See what's coming up", image: "card-calendar.jpg", opacity: "opacity-[0.57]", position: "object-left-top", shade: "" },
-  { title: "Leaderboard", href: "/leaderboard", blurb: "Top event attendees", image: "card-leaderboard.jpg", opacity: "opacity-50", position: "object-left-top", shade: "bg-black/[0.53]" },
-  { title: "Our Team", href: "/team", blurb: "Meet the executives", image: "card-team.jpg", opacity: "opacity-[0.52]", position: "object-center", shade: "bg-black/[0.64]" },
-  { title: "Resources", href: "/resources", blurb: "Notes, guides and links", image: "card-resources.jpg", opacity: "opacity-[0.68]", position: "object-left-top", shade: "" },
+  { title: "Events", href: "/events", blurb: "Workshops and socials", image: "/static/images/homepage/gala2.jpeg", opacity: "opacity-70", position: "object-center", shade: "" },
+  { title: "Calendar", href: "/calendar", blurb: "See what's coming up", image: "", opacity: "opacity-[0.57]", position: "object-left-top", shade: "" },
+  { title: "Leaderboard", href: "/leaderboard", blurb: "Top event attendees", image: "/static/images/homepage/figma/card-leaderboard.jpg", opacity: "opacity-50", position: "object-left-top", shade: "bg-black/[0.53]" },
+  { title: "Our Team", href: "/team", blurb: "Meet the executives", image: "/static/images/homepage/figma/card-team.jpg", opacity: "opacity-[0.52]", position: "object-center", shade: "bg-black/[0.64]" },
+  { title: "Resources", href: "/resources", blurb: "Notes, guides and links", image: "/static/images/homepage/figma/card-resources.jpg", opacity: "opacity-[0.68]", position: "object-left-top", shade: "" },
 ]
 
 export const LearnMore: React.FC = () => (
@@ -21,15 +21,17 @@ export const LearnMore: React.FC = () => (
         <li key={card.title}>
           <Link
             href={card.href}
-            className="group relative block aspect-[213/421] overflow-hidden bg-gray-90 transition-transform duration-300 ease-out hover:-translate-y-2 focus-visible:-translate-y-2 motion-reduce:transform-none"
+            className="group relative block aspect-[213/421] overflow-hidden bg-gray-80 transition-transform duration-300 ease-out hover:-translate-y-2 focus-visible:-translate-y-2 motion-reduce:transform-none"
           >
-            <Image
-              src={`/static/images/homepage/figma/${card.image}`}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 213px, 50vw"
-              className={`object-cover ${card.position} ${card.opacity} transition-opacity duration-300 group-hover:opacity-90`}
-            />
+            {card.image && (
+              <Image
+                src={card.image}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 213px, 50vw"
+                className={`object-cover ${card.position} ${card.opacity} transition-opacity duration-300 group-hover:opacity-90`}
+              />
+            )}
             {card.shade && <div className={`absolute inset-x-0 bottom-0 h-[27%] ${card.shade}`} />}
             <span className="absolute inset-x-0 top-[72.7%] text-center text-xl font-bold leading-[1.5] text-[#f7f7f7] lg:text-2xl">
               {card.title}

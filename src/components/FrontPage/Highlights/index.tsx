@@ -5,25 +5,25 @@ import Image from "next/image"
 const PANELS = [
   {
     title: "Review Seminars",
-    image: "/static/images/homepage/figma/panel-review.jpg",
+    image: "/static/images/homepage/review_sem.jpeg",
     tint: "rgba(0,51,160,0.65)",
     body: "AMACSS offers number of academic course seminars through the school year. This includes review modules, midterm preparations, and final exam preparations. Free access is given to all AMACSS members.",
   },
   {
     title: "CMS Gala",
-    image: "/static/images/homepage/figma/panel-gala.jpg",
+    image: "/static/images/homepage/gala1.JPG",
     tint: "rgba(239,68,68,0.6)",
     body: "Celebrate student and teacher excellence at the CMS Gala, an evening of elegance, recognition, and unforgettable memories.",
   },
   {
     title: "Colloquium",
-    image: "/static/images/homepage/figma/panel-colloquium.jpg",
+    image: "/static/images/homepage/colloquium.jpeg",
     tint: "rgba(249,115,22,0.6)",
     body: "A weekly academic and professional event series. Students, professors, and alumni host workshops, seminars, research talks, and enrichment sessions.",
   },
   {
     title: "Our Lounge",
-    image: "/static/images/homepage/figma/panel-lounge.jpg",
+    image: "/static/images/homepage/lounge_photo.jpeg",
     tint: "rgba(119,82,216,0.6)",
     body: "Our student lounge on the 3rd floor of the Sam Ibrahim Building, with board games, a ping pong table, study spaces, and a snack store.",
   },
