@@ -33,11 +33,10 @@ export const LearnMore: React.FC = () => (
               />
             )}
             {card.shade && <div className={`absolute inset-x-0 bottom-0 h-[27%] ${card.shade}`} />}
-            <span className="absolute inset-x-0 top-[72.7%] text-center text-xl font-bold leading-[1.5] text-[#f7f7f7] lg:text-2xl">
-              {card.title}
-            </span>
-            <span className="absolute inset-x-2 top-[85.7%] text-center text-sm leading-[1.5] text-[#f7f7f7] lg:text-base">
-              {card.blurb}
+            {/* Anchored to the bottom on small screens so wrapped blurbs stay inside the card. */}
+            <span className="absolute inset-x-2 bottom-4 flex flex-col items-center text-center text-[#f7f7f7] lg:inset-x-0 lg:bottom-auto lg:top-[72.7%]">
+              <span className="text-lg font-bold leading-[1.5] sm:text-xl lg:text-2xl">{card.title}</span>
+              <span className="mt-1 text-xs leading-[1.5] sm:text-sm lg:mt-[19px] lg:px-2 lg:text-base">{card.blurb}</span>
             </span>
           </Link>
         </li>
