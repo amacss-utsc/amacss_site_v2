@@ -108,9 +108,9 @@ export const FilterModal = () => {
             <Collapsible title={"Date Range"}>
               <div className="flex flex-col normal-case">
                 <label>Start Date</label>
-                <DatePicker fDate={startDate || new Date()} fsetDateAction={setStartDate} className=""/>
+                <DatePicker fDate={startDate} fsetDateAction={setStartDate} className=""/>
                 <label>End Date</label>
-                <DatePicker fDate={endDate || new Date()} fsetDateAction={setEndDate} className=""/>
+                <DatePicker fDate={endDate} fsetDateAction={setEndDate} className=""/>
               </div>
             </Collapsible>
 
