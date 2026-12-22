@@ -220,10 +220,9 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                         {/* <Link
                             href="/calendar"
                             scroll={false}
-                            onClick={() => setSelectedKey(today)}
+                            onClick={() => setSelectedKey(null)}
                             className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
-                        >
-                            yo i'm ngl idk what to do with this but it seems pretty helpful
+                        >hi
 
                         </Link> */}
 
@@ -388,7 +387,8 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 px-5 pt-5 lg:pb-5 overflow-y-auto">
 
                     {
-                        displayWeekEvents ? (
+                        
+                        selectedKey === null && today !== null && isSameMonth(dayFromKey(today), monthDate) ? (
                             <>
                                 <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
                                     Week of {format(activeWeek[0], "MMM d")} – {format(activeWeek[6], "MMM d")}
@@ -417,12 +417,14 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                     <h2 className="text-sm font-bold uppercase text-gray-10 text-left">
                                         {format(activeDay, "EEEE, MMMM d")}
                                     </h2>
-                                    <button
+                                    <Link
+                                        href={today ? monthHref(dayFromKey(today)) : "/calendar"}
+                                        scroll={false}
                                         onClick={() => setSelectedKey(null)}
-                                        className="text-[11px] font-bold uppercase text-gray-20 hover:text-white text-left"
-                                    >
-                                        return to this week's view
-                                    </button>
+                                        className="mb-3 block text-[11px] font-bold uppercase text-[#5968E8] hover:text-white"
+                                        >
+                                        Return to this week's view
+                                    </Link>
                                 </div>
 
                                 {activeEvents.length === 0 ? (
