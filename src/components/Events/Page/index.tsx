@@ -1,19 +1,16 @@
 "use client"
 
 import { Event } from "@/payload-types"
-import { useStateContext } from "@/providers/State"
 import { shouldShowPastBadge } from "@/utilities/pastEvent"
 import { PaginatedDocs } from "payload"
 import { CalendarDays, Clock3, MapPin, Search } from "lucide-react"
 import Link from "next/link"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useMemo, useState } from "react"
 import { getCardImage, getEventImage } from "../Details/utils"
 import { EventImageWithLoader } from "../ImageLoader"
-import { matchesEventFilters } from "../matchesEventFilters"
 
 type EventsPageProps = {
   events: PaginatedDocs<Event>
-  tags: string[]
 }
 
 const categories = [
@@ -57,29 +54,9 @@ const EventCornerBanner = ({ label }: { label: "PAST" | "PINNED" }) => (
   </span>
 )
 
-export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
+export const EventsPage: FC<EventsPageProps> = ({ events }) => {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("All")
-  const {
-    setFilterOpen,
-    tags: currentTags,
-    setTags,
-    tagsIndices,
-    setTagsIndices,
-    startDate,
-    setStartDate,
-    endDate,
-    setEndDate,
-  } = useStateContext()
-
-  useEffect(() => {
-    if (
-      tags.length !== currentTags.length ||
-      tags.some((tag, i) => tag !== currentTags[i])
-    ) {
-      setTags(tags)
-    }
-  }, [tags, currentTags, setTags])
 
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -98,15 +75,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
               categoryFor(tag).includes(categoryFor(category)),
             )
           : true
-      const matchesSharedFilters = matchesEventFilters(event, {
-        tags,
-        tagsIndices,
-        startDate: startDate as Date | undefined,
-        endDate: endDate as Date | undefined,
-      })
-      return (
-        matchesQuery && matchesPast && selectedCategory && matchesSharedFilters
-      )
+      return matchesQuery && matchesPast && selectedCategory
     })
 
     return filtered.sort((a, b) => {
@@ -126,48 +95,13 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
         return 1
       return 0
     })
-  }, [events, search, category, tags, tagsIndices, startDate, endDate])
-
-  const chooseCategory = (next: string) => {
-    setCategory(next)
-    if (next === "All" || next === "Past Events") {
-      setTagsIndices([])
-      return
-    }
-    const matchingIndices = tags.flatMap((tag, index) =>
-      categoryFor(tag).includes(categoryFor(next)) ? [index] : [],
-    )
-    setTagsIndices(matchingIndices)
-  }
+  }, [events, search, category])
 
   return (
     <div>
       <main className="min-h-screen bg-[#111213] px-5 pb-14 pt-24 text-[#f3f3f3] sm:px-8 lg:min-h-[70vh] lg:px-[4.3%] lg:pb-16 lg:pt-12">
         <div className="mx-auto max-w-[1320px]">
-          <div className="mb-8 flex items-center justify-between lg:mb-10">
-            <h1 className="text-2xl font-bold lg:text-[26px]">Events</h1>
-            <div className="flex items-center gap-3">
-              {(startDate || endDate) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStartDate(undefined)
-                    setEndDate(undefined)
-                  }}
-                  className="text-sm text-[#bdbdbd] underline decoration-[#777] underline-offset-4 hover:text-white"
-                >
-                  Clear date range
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setFilterOpen(true)}
-                className="rounded-full border border-[#777] px-4 py-2 text-sm text-[#ddd] lg:hidden"
-              >
-                Filters
-              </button>
-            </div>
-          </div>
+          <h1 className="mb-8 text-2xl font-bold lg:mb-10 lg:text-[26px]">Events</h1>
 
           <label className="flex h-11 items-center gap-3 border border-[#8b8b8b] bg-[#1d1d1d] px-4 text-[#aaa] focus-within:border-white">
             <Search size={17} aria-hidden="true" />
@@ -185,7 +119,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events, tags }) => {
               <button
                 key={item}
                 type="button"
-                onClick={() => chooseCategory(item)}
+                onClick={() => setCategory(item)}
                 aria-pressed={category === item}
                 className={`shrink-0 rounded-[10px] border px-5 py-2 text-sm transition-colors sm:px-6 sm:text-base ${category === item ? "border-[#5b67eb] bg-[#5b67eb] font-semibold text-white" : "border-[#aaa] text-[#bbb] hover:border-white hover:text-white"}`}
               >

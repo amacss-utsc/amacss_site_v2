@@ -1,5 +1,3 @@
-import { Event } from "@/payload-types"
-
 type EventFilters = {
   tags: string[]
   tagsIndices: number[]
@@ -7,7 +5,7 @@ type EventFilters = {
   endDate?: Date
 }
 
-/** Date-range and tag check shared by every kind of listing. */
+/** Date-range and tag check for calendar entries. */
 export const matchesDateAndTags = (
   date: Date,
   tagNames: (string | null)[],
@@ -25,16 +23,3 @@ export const matchesDateAndTags = (
 
   return Boolean(dF && tF)
 }
-
-/** Shared by the events grid and the calendar so both honour the same filters. */
-export const matchesEventFilters = (
-  event: Event,
-  filters: EventFilters,
-): boolean =>
-  matchesDateAndTags(
-    new Date(event.date),
-    event.eventTag.map((tag) =>
-      typeof tag !== "number" ? tag.eventTag : null,
-    ),
-    filters,
-  )

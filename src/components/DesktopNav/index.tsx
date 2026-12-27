@@ -59,7 +59,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
   )
     return null
 
-  const showsFilters = pathname === "/events" || pathname === "/calendar"
+  const showsFilters = pathname === "/calendar"
 
   if (!showsFilters && !pathname.startsWith("/courses/"))
     return (
@@ -214,6 +214,18 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
                 fDate={endDate}
                 fsetDateAction={setEndDate}
               />
+              {(startDate || endDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStartDate(undefined)
+                    setEndDate(undefined)
+                  }}
+                  className="mt-2 text-left text-sm text-gray-10 underline hover:text-white"
+                >
+                  Clear date range
+                </button>
+              )}
             </div>
           </Collapsible>
         </div>
