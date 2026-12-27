@@ -111,18 +111,6 @@ export const FilterModal = () => {
                 <DatePicker fDate={startDate} fsetDateAction={setStartDate} className=""/>
                 <label>End Date</label>
                 <DatePicker fDate={endDate} fsetDateAction={setEndDate} className=""/>
-                {(startDate || endDate) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStartDate(undefined)
-                      setEndDate(undefined)
-                    }}
-                    className="mt-2 text-left text-sm text-gray-10 underline"
-                  >
-                    Clear date range
-                  </button>
-                )}
               </div>
             </Collapsible>
 

@@ -214,18 +214,6 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
                 fDate={endDate}
                 fsetDateAction={setEndDate}
               />
-              {(startDate || endDate) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStartDate(undefined)
-                    setEndDate(undefined)
-                  }}
-                  className="mt-2 text-left text-sm text-gray-10 underline hover:text-white"
-                >
-                  Clear date range
-                </button>
-              )}
             </div>
           </Collapsible>
         </div>
