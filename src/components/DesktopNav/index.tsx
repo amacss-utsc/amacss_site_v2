@@ -205,13 +205,13 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
               <label>Start Date</label>
               <DatePicker
                 className="bg-gray-80 hover:bg-gray-80 w-full"
-                fDate={startDate}
+                fDate={startDate || new Date()}
                 fsetDateAction={setStartDate}
               />
               <label>End Date</label>
               <DatePicker
                 className="bg-gray-80 hover:bg-gray-80 w-full"
-                fDate={endDate}
+                fDate={endDate || new Date()}
                 fsetDateAction={setEndDate}
               />
             </div>

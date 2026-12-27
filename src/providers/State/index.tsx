@@ -15,9 +15,9 @@ type StateContextType = {
   tagsIndices: number[]
   setTagsIndices: (i: number[]) => void
   startDate: Date | undefined
-  setStartDate: Dispatch<SetStateAction<Date | undefined>>
+  setStartDate: Dispatch<SetStateAction<Date>>
   endDate: Date | undefined
-  setEndDate: Dispatch<SetStateAction<Date | undefined>>
+  setEndDate: Dispatch<SetStateAction<Date>>
 }
 
 const initialContext: StateContextType = {
