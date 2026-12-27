@@ -1,12 +1,12 @@
 "use client"
 
-import Logo from "@/components/svg/Logo"
+import AuthLogo from "@/components/AuthLogo"
+import PasswordInput from "@/components/PasswordInput"
 import Close from "@/components/svg/Close"
 import { useAuth } from "@/providers/Auth"
 import { isUofTEmail, UOFT_EMAIL_ERROR } from "@/utilities/auth"
 import { loginFeedback, type LoginFailure } from "@/utilities/loginFeedback"
 import { cn } from "@/utilities/cn"
-import { colors } from "@/utilities/colors"
 import { InputStyle } from "@/utilities/tailwindShared"
 import { safeLocalPath } from "@/utilities/safeLocalPath"
 import Link from "next/link"
@@ -53,7 +53,7 @@ export default function LoginForm() {
   )
 
   return (
-    <main className="uppercase bg-gray-90 flex min-h-screen flex-col overflow-y-auto pb-10 lg:w-screen lg:items-center lg:justify-center lg:pb-0">
+    <main className="uppercase bg-[#111] flex min-h-screen flex-col overflow-y-auto pb-10 w-full lg:items-center lg:justify-center lg:py-16">
       <Link
         href="/"
         aria-label="Continue browsing without signing in"
@@ -64,23 +64,17 @@ export default function LoginForm() {
       </Link>
 
       <header className="py-20 lg:pb-14 lg:pt-0">
-        <Link href="/" aria-label="Back to AMACSS home">
-          <Logo fill={colors.gray["02"]} className="mx-auto lg:scale-150" />
-        </Link>
+        <AuthLogo />
       </header>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="px-8 font-bold text-white lg:mx-auto lg:w-[670px] lg:rounded-[32px] lg:bg-gray-80 lg:px-14 lg:py-12"
+        className="font-bold text-white mx-auto w-[calc(100%-2rem)] max-w-[670px] rounded-xl border border-white/15 bg-[#1a1a1a] p-6 sm:p-8 lg:px-14 lg:py-12"
       >
         <div className="mb-8 normal-case">
           <h1 className="text-3xl font-black uppercase">Welcome back</h1>
           <p className="mt-2 font-medium text-gray-10">
             Log in with your University of Toronto email.
-          </p>
-          <p className="mt-5 rounded-2xl border border-blue-30/40 bg-blue-30/10 px-4 py-3 text-sm font-semibold leading-6 text-gray-02">
-            If you signed up on September 11 between 3:30 and 5:30 PM, please
-            create your account again.
           </p>
         </div>
 
@@ -95,6 +89,18 @@ export default function LoginForm() {
               )}
             >
               {feedback.message}
+              {failure === "link" && (
+                <span className="mt-2 block">
+                  <Link href="/forgot-password" className="underline underline-offset-4">
+                    Request a new password reset link
+                  </Link>
+                  {" if you were resetting your password. To verify your email, log in and "}
+                  <Link href="/profile" className="underline underline-offset-4">
+                    request a code from your profile
+                  </Link>
+                  .
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -136,16 +142,14 @@ export default function LoginForm() {
               Forgot password?
             </Link>
           </div>
-          <input
+          <PasswordInput
             id="login-password"
             aria-invalid={Boolean(errors.password)}
             aria-describedby={
               errors.password ? "login-password-feedback" : undefined
             }
             {...register("password", { required: "Password is required" })}
-            type="password"
             autoComplete="current-password"
-            className={cn(InputStyle)}
           />
           {errors.password && (
             <p
@@ -159,20 +163,17 @@ export default function LoginForm() {
 
         <button
           type="submit"
-          className="mb-3 w-full rounded-2xl bg-blue-30 py-[18px] text-2xl font-black uppercase transition-colors hover:bg-blue-40 disabled:cursor-wait disabled:opacity-60"
+          className="mb-3 w-full rounded-2xl bg-blue-30 py-3 text-base font-black uppercase transition-colors hover:bg-blue-40 disabled:cursor-wait disabled:opacity-60"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Logging in..." : "Log in"}
         </button>
-        <p className="flex w-full items-center justify-center normal-case text-gray-10">
-          New here?{" "}
-          <Link
-            href={`/register${redirectParam ? `?redirect=${encodeURIComponent(redirectParam)}` : ""}`}
-            className="ml-1 text-blue-10"
-          >
-            Create an account
-          </Link>
-        </p>
+        <Link
+          href={`/register${redirectParam ? `?redirect=${encodeURIComponent(redirectParam)}` : ""}`}
+          className="mt-2 block w-full rounded-2xl border border-blue-10/50 py-3 text-center text-base normal-case text-blue-10 hover:bg-blue-30/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Create an account
+        </Link>
       </form>
     </main>
   )
