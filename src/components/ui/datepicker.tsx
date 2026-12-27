@@ -15,17 +15,17 @@ import {
 
 type Props = {
   fDate: Date
-  fsetDateAction: (d: Date) => void
+  fsetDateAction: (d: Date | undefined) => void
   className?: string
 }
 
 export function DatePicker({ fDate, fsetDateAction, className }: Props) {
-  const [date, setDate] = React.useState<Date>()
+//   const [date, setDate] = React.useState<Date>()
 
-  React.useEffect(() => {
-    if (date)
-      fsetDateAction(date)
-  }, [date, fsetDateAction])
+//   React.useEffect(() => {
+//     if (date)
+//       fsetDateAction(date)
+//   }, [date, fsetDateAction])
 
   return (
     <Popover>
@@ -33,19 +33,19 @@ export function DatePicker({ fDate, fsetDateAction, className }: Props) {
         <Button
           className={cn(
             "w-[280px] justify-start text-left font-normal bg-gray-70 hover:bg-gray-70 hover:text-gray-02",
-            !date && "text-muted-foreground",
+            !fDate && "text-muted-foreground",
             className
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {date ? format(date, "PPP") : <span>Pick a date</span>}
+          {fDate ? format(fDate, "PPP") : <span>Pick a date</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
         <Calendar
           mode="single"
-          selected={date}
-          onSelect={setDate}
+          selected={fDate}
+          onSelect={(d) => fsetDateAction(d)}
           initialFocus
         />
       </PopoverContent>

@@ -53,20 +53,32 @@ const eventHref = (eventId: number, month: string) =>
 const isGoogle = (item: CalendarItem) => item.source === "google"
 
 export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
-    const { 
-        setFilterOpen, 
-        tags,
-        setTags,
-        tagsIndices,
-        setTagsIndices,
-        startDate,
-        setStartDate,
-        endDate,
-        setEndDate } 
-        = useStateContext()
+    const { tags } = useStateContext() // keep only this shared among other components
+
+    const [tagsIndices, setTagsIndices] = useState<number[]>([])
+    const [startDate, setStartDate] = useState<Date | undefined>()
+    const [endDate, setEndDate] = useState<Date | undefined>()
 
     const monthDate = useMemo(() => parseMonthParam(month), [month])
     const days = useMemo(() => monthGridDays(monthDate), [monthDate])
+
+    const hasDateFilter = Boolean(startDate || endDate)
+    const hasTagFilter = tagsIndices.length > 0
+    const hasFilters = hasTagFilter || hasDateFilter
+
+    const resetDateFilters = () => {
+        setStartDate(undefined)
+        setEndDate(undefined)
+    }
+
+    const resetTagFilters = () => {
+        setTagsIndices([])
+    }
+
+    const resetFilters = () => {
+        resetTagFilters()
+        resetDateFilters()
+    }
 
     const filteredEvents = useMemo(
         () =>
@@ -217,14 +229,6 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                             <p className="text-2xl lg:text-2xl font-medium text-white">
                             {format(monthDate, "MMMM yyyy")}
                             </p>
-                        {/* <Link
-                            href="/calendar"
-                            scroll={false}
-                            onClick={() => setSelectedKey(null)}
-                            className="rounded-full border border-gray-50 px-4 py-1.5 text-xs font-bold text-gray-10 transition-colors hover:border-[#5968E8] hover:text-white"
-                        >hi
-
-                        </Link> */}
 
                         <Link
                             href={monthHref(addMonths(monthDate, 1))}
@@ -383,7 +387,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
             </div>
 
             {/* Right column: events and filters*/}
-            <div className="flex flex-col gap-5 lg:h-full mt-6 lg:mt-0 max-h-[800px]">
+            <div className="flex flex-col gap-2 lg:h-full mt-6 lg:mt-0 max-h-[800px]">
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 px-5 pt-5 lg:pb-5 overflow-y-auto">
 
                     {
@@ -439,13 +443,21 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 
                 </aside>
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 p-5 overflow-y-auto">
-                    {/* will need to change this to weekly events */}
-                    <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
-                        Filters
-                    </h2>
+                    {/* FILTER PANEL */}
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-sm font-bold uppercase text-gray-10">Filters</h2>
+                        {hasFilters && (
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="text-xs font-bold uppercase text-[#5968E8] hover:text-white"
+                            >
+                                Reset filters
+                            </button>
+                        )}
+                    </div>
                     <div className="w-full text-gray-10 relative p-6 pt-4 overflow-scroll">
-                    {/* <h2 className="font-semibold text-gray-02">Filter</h2> */}
-                    <Collapsible title={"Tags"} className="text-medium font-bold">
+                    <Collapsible title={"Tags"} className="text-sm font-bold">
                         {tags.map((i, j) => {
                         return (
                             <div
@@ -483,20 +495,33 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                     </Collapsible>
 
                     <div className="h-7 w-full" />
-                        <Collapsible title={"Date Range"} className="text-medium font-bold">
+                        <Collapsible title={"Date Range"} className="text-sm font-bold">
+                            {/* looks kinda bad, i'll keep the reset all filters for now */}
+                            {/* {hasDateFilter && (
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation()
+                                        resetDateFilters()
+                                    }}
+                                    className="mt-[-10px] text-left text-xs font-bold uppercase text-[#5968E8] hover:text-white"
+                                >
+                                    Reset dates
+                                </button>
+                            )} */}
                             <div className="flex flex-col normal-case">
-                            <label className="font-semibold">Start Date</label>
-                            <DatePicker
-                                className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
-                                fDate={startDate || new Date()}
-                                fsetDateAction={setStartDate}
-                            />
-                            <label className="font-semibold">End Date</label>
-                            <DatePicker
-                                className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
-                                fDate={endDate || new Date()}
-                                fsetDateAction={setEndDate}
-                            />
+                                <label className="font-semibold">Start Date</label>
+                                <DatePicker
+                                    className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
+                                    fDate={startDate!}
+                                    fsetDateAction={setStartDate}
+                                />
+                                <label className="font-semibold mt-3">End Date</label>
+                                <DatePicker
+                                    className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
+                                    fDate={endDate!}
+                                    fsetDateAction={setEndDate}
+                                />
                             </div>
                         </Collapsible>
                     </div>
