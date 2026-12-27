@@ -443,8 +443,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 
                 </aside>
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 p-5 overflow-y-auto">
-                    {/* FILTER PANEL */}
-                    <div className="flex items-center justify-between">
+                    {/* <div className="flex items-center justify-between">
                         <h2 className="text-sm font-bold uppercase text-gray-10">Filters</h2>
                         {hasFilters && (
                             <button
@@ -496,19 +495,6 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
 
                     <div className="h-7 w-full" />
                         <Collapsible title={"Date Range"} className="text-sm font-bold">
-                            {/* looks kinda bad, i'll keep the reset all filters for now */}
-                            {/* {hasDateFilter && (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation()
-                                        resetDateFilters()
-                                    }}
-                                    className="mt-[-10px] text-left text-xs font-bold uppercase text-[#5968E8] hover:text-white"
-                                >
-                                    Reset dates
-                                </button>
-                            )} */}
                             <div className="flex flex-col normal-case">
                                 <label className="font-semibold">Start Date</label>
                                 <DatePicker
@@ -524,7 +510,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 />
                             </div>
                         </Collapsible>
-                    </div>
+                    </div> */}
                 </aside>
             </div>
         </div>
