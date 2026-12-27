@@ -443,7 +443,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 
                 </aside>
                 <aside className="flex-1 mt-6 mt-0 lg:w-80 lg:shrink-0 rounded-2xl border border-gray-50 p-5 overflow-y-auto">
-                    {/* <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between">
                         <h2 className="text-sm font-bold uppercase text-gray-10">Filters</h2>
                         {hasFilters && (
                             <button
@@ -499,18 +499,18 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 <label className="font-semibold">Start Date</label>
                                 <DatePicker
                                     className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
-                                    fDate={startDate!}
+                                    fDate={startDate}
                                     fsetDateAction={setStartDate}
                                 />
                                 <label className="font-semibold mt-3">End Date</label>
                                 <DatePicker
                                     className="bg-gray-80 hover:bg-gray-80 w-full text-gray-10"
-                                    fDate={endDate!}
+                                    fDate={endDate}
                                     fsetDateAction={setEndDate}
                                 />
                             </div>
                         </Collapsible>
-                    </div> */}
+                    </div>
                 </aside>
             </div>
         </div>

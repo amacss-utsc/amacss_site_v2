@@ -14,19 +14,12 @@ import {
 } from "@/components/ui/popover"
 
 type Props = {
-  fDate: Date
+  fDate?: Date
   fsetDateAction: (d: Date | undefined) => void
   className?: string
 }
 
 export function DatePicker({ fDate, fsetDateAction, className }: Props) {
-//   const [date, setDate] = React.useState<Date>()
-
-//   React.useEffect(() => {
-//     if (date)
-//       fsetDateAction(date)
-//   }, [date, fsetDateAction])
-
   return (
     <Popover>
       <PopoverTrigger asChild>
