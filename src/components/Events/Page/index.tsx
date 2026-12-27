@@ -21,6 +21,15 @@ const categoryColors = [
   "#40be91",
   "#f0c341",
 ]
+
+const tagColor = (tag: string) => {
+  let hash = 0
+  for (let i = 0; i < tag.length; i++) {
+    hash = (Math.imul(hash, 31) + tag.charCodeAt(i)) >>> 0
+  }
+  return categoryColors[hash % categoryColors.length]
+}
+
 const eventTags = (event: Event) =>
   event.eventTag
     .map((tag) => (typeof tag === "number" ? "" : tag.eventTag))
@@ -132,7 +141,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
                 No events to show.
               </p>
             ) : (
-              filteredEvents.map((event, index) => {
+              filteredEvents.map((event) => {
                 const image = getEventImage(event)
                 if (!image?.url || !image.width || !image.height) return null
                 const cardImage = getCardImage(image)
@@ -175,15 +184,12 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
                     <div className="flex min-w-0 flex-1 flex-col py-1 pr-0.5">
                       <div className="mb-2 flex flex-wrap gap-1">
                         {(tags.length ? tags : ["Event"]).map(
-                          (tag, tagIndex) => (
+                          (tag) => (
                             <span
                               key={tag}
                               className="inline-flex w-fit min-w-[68px] justify-center rounded-full px-3 py-0.5 text-[11px] text-white"
                               style={{
-                                backgroundColor:
-                                  categoryColors[
-                                    (index + tagIndex) % categoryColors.length
-                                  ],
+                                backgroundColor: tagColor(tag),
                               }}
                             >
                               {tag}
