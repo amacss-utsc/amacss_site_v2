@@ -136,7 +136,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
                 const image = getEventImage(event)
                 if (!image?.url || !image.width || !image.height) return null
                 const cardImage = getCardImage(image)
-                const tag = eventTags(event)[0] ?? "Event"
+                const tags = [...new Set(eventTags(event))]
                 const ribbon =
                   typeof event.ribbonTag === "object"
                     ? event.ribbonTag?.ribbonTag
@@ -173,15 +173,24 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
                       )}
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col py-1 pr-0.5">
-                      <span
-                        className="mb-2 inline-flex w-fit min-w-[68px] justify-center rounded-full px-3 py-0.5 text-[11px] text-white"
-                        style={{
-                          backgroundColor:
-                            categoryColors[index % categoryColors.length],
-                        }}
-                      >
-                        {tag}
-                      </span>
+                      <div className="mb-2 flex flex-wrap gap-1">
+                        {(tags.length ? tags : ["Event"]).map(
+                          (tag, tagIndex) => (
+                            <span
+                              key={tag}
+                              className="inline-flex w-fit min-w-[68px] justify-center rounded-full px-3 py-0.5 text-[11px] text-white"
+                              style={{
+                                backgroundColor:
+                                  categoryColors[
+                                    (index + tagIndex) % categoryColors.length
+                                  ],
+                              }}
+                            >
+                              {tag}
+                            </span>
+                          ),
+                        )}
+                      </div>
                       <h2 className="text-sm font-bold leading-[1.3] text-white sm:text-base">
                         {event.title}
                       </h2>
