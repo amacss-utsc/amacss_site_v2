@@ -13,14 +13,6 @@ type EventsPageProps = {
   events: PaginatedDocs<Event>
 }
 
-const categories = [
-  "All",
-  "Social",
-  "Academic",
-  "Professional",
-  "Workshops",
-  "Past Events",
-]
 const categoryColors = [
   "#8253dd",
   "#ed4747",
@@ -29,7 +21,6 @@ const categoryColors = [
   "#40be91",
   "#f0c341",
 ]
-const categoryFor = (value: string) => value.toLowerCase().replace(/s$/, "")
 const eventTags = (event: Event) =>
   event.eventTag
     .map((tag) => (typeof tag === "number" ? "" : tag.eventTag))
@@ -56,7 +47,17 @@ const EventCornerBanner = ({ label }: { label: "PAST" | "PINNED" }) => (
 
 export const EventsPage: FC<EventsPageProps> = ({ events }) => {
   const [search, setSearch] = useState("")
-  const [category, setCategory] = useState("All")
+  const [category, setCategory] = useState<string | null>(null)
+
+  const categories = useMemo(
+    () =>
+      [...new Set((events?.docs ?? []).flatMap(eventTags))].sort((a, b) =>
+        a.localeCompare(b, "en"),
+      ),
+    [events],
+  )
+  const selectedCategory =
+    category && categories.includes(category) ? category : null
 
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -67,15 +68,9 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
         `${event.title} ${event.previewText} ${eventCategoryNames.join(" ")}`
           .toLowerCase()
           .includes(query)
-      const past = isPastEvent(event)
-      const matchesPast = category === "Past Events" ? past : true
-      const selectedCategory =
-        category !== "All" && category !== "Past Events"
-          ? eventCategoryNames.some((tag) =>
-              categoryFor(tag).includes(categoryFor(category)),
-            )
-          : true
-      return matchesQuery && matchesPast && selectedCategory
+      const matchesCategory =
+        !selectedCategory || eventCategoryNames.includes(selectedCategory)
+      return matchesQuery && matchesCategory
     })
 
     return filtered.sort((a, b) => {
@@ -95,7 +90,7 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
         return 1
       return 0
     })
-  }, [events, search, category])
+  }, [events, search, selectedCategory])
 
   return (
     <div>
@@ -115,15 +110,15 @@ export const EventsPage: FC<EventsPageProps> = ({ events }) => {
           </label>
 
           <div className="mt-6 flex gap-3 overflow-x-auto pb-1 sm:flex-wrap sm:gap-4 lg:mt-10">
-            {categories.map((item) => (
+            {[null, ...categories].map((item) => (
               <button
-                key={item}
+                key={item === null ? "all" : `tag:${item}`}
                 type="button"
                 onClick={() => setCategory(item)}
-                aria-pressed={category === item}
-                className={`shrink-0 rounded-[10px] border px-5 py-2 text-sm transition-colors sm:px-6 sm:text-base ${category === item ? "border-[#5b67eb] bg-[#5b67eb] font-semibold text-white" : "border-[#aaa] text-[#bbb] hover:border-white hover:text-white"}`}
+                aria-pressed={selectedCategory === item}
+                className={`shrink-0 rounded-[10px] border px-5 py-2 text-sm transition-colors sm:px-6 sm:text-base ${selectedCategory === item ? "border-[#5b67eb] bg-[#5b67eb] font-semibold text-white" : "border-[#aaa] text-[#bbb] hover:border-white hover:text-white"}`}
               >
-                {item}
+                {item ?? "All"}
               </button>
             ))}
           </div>
