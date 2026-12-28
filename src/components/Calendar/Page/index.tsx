@@ -29,15 +29,25 @@ type CalendarPageProps = {
   month: string
 }
 
+const tagColours: Record<string, string> = {
+    "Social": "#EF4444",
+    "Special Events": "#F97316",
+    "Workshop": "#7752D8",
+    "Networking": "#00D2FF",
+}
 const BLUE = "#5968E8"
 const GREEN = "#34d399"
 
 // Google Calendar entries have no page on the site, so they are told apart by
 // colour and open in the side panel instead.
 const isGoogle = (item: CalendarItem) => item.source === "google"
-const tagColour = (item: CalendarItem) => (isGoogle(item) ? GREEN : BLUE)
+const getTagColour = (tags: string[]) =>
+    tags.map((t) => tagColours[t]).find(Boolean)
+const tagColour = (item: CalendarItem) =>
+  isGoogle(item) ? GREEN : getTagColour(item.tags) ?? BLUE
 
 const MAX_CHIPS_PER_DAY = 3
+
 
 const monthHref = (month: Date) =>
   `/calendar?m=${format(month, MONTH_PARAM_FORMAT)}`
