@@ -392,12 +392,12 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                 ) : (
                                     <ul className="flex flex-col gap-2 pb-6 lg:pb-0">
                                     {weekGroups.map(({ day, key, events }) => (
-                                        <div key={key}>
+                                        <li key={key}>
                                             <h2 className="text-sm font-bold uppercase text-gray-10 mb-3">
                                                 {format(day, "EEEE, MMMM d")}
                                             </h2>
                                             <ul className="space-y-2 pb-5">{events.map(eventCard)}</ul>
-                                        </div>
+                                        </li>
                                     ))}
                                     </ul>
                                 )}
