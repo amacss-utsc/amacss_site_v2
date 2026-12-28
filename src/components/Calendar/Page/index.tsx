@@ -29,15 +29,13 @@ type CalendarPageProps = {
   month: string
 }
 
-const tagColours: Record<string, string> = {
-    "Social": "#EF4444",
-    "Special Events": "#F97316",
-    "Workshop": "#7752D8",
-    "Networking": "#00D2FF",
-}
+const BLUE = "#5968E8"
+const GREEN = "#34d399"
 
-const getTagColour = (tags: string[]) =>
-  tags.map((t) => tagColours[t]).find(Boolean)
+// Google Calendar entries have no page on the site, so they are told apart by
+// colour and open in the side panel instead.
+const isGoogle = (item: CalendarItem) => item.source === "google"
+const tagColour = (item: CalendarItem) => (isGoogle(item) ? GREEN : BLUE)
 
 const MAX_CHIPS_PER_DAY = 3
 
@@ -48,9 +46,6 @@ const monthHref = (month: Date) =>
 const eventHref = (eventId: number, month: string) =>
   `/events/${eventId}?from=calendar&m=${month}`
 
-// Google Calendar entries have no page on the site, so they are told apart by
-// colour and open in the side panel instead.
-const isGoogle = (item: CalendarItem) => item.source === "google"
 
 export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
     const { tags } = useStateContext() // keep only this shared among other components
@@ -134,8 +129,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
 
     const hasGoogleEvents = events.some(isGoogle)
     const eventCard = (ev: CalendarItem, i: number) => {
-        const tagColour = getTagColour(ev.tags) ?? "#34d399"
-        const eventBlock = tagColour ? { borderLeftColor: tagColour } : { borderLeftColor: "border-emerald-400" }
+        const eventBlock = tagColour(ev) ? { borderLeftColor: tagColour(ev) } : { borderLeftColor: "border-emerald-400" }
 
         const details = (
             <>
@@ -183,7 +177,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                 <Link
                     href={eventHref(ev.eventId, month)}
                     prefetch={false}
-                    style={{...eventBlock, "--tag": tagColour} as React.CSSProperties}
+                    style={{...eventBlock, "--tag": tagColour(ev)} as React.CSSProperties}
                     className={cn(styles.card, "block w-full rounded-xl border border-l-4 border-gray-50 bg-gray-80 p-3 text-left transition-colors hover:bg-[color-mix(in_srgb,_var(--tag)_10%,_transparent)] active:border-[var(--tag)] lg:bg-gray-90")}
                 >
                     <svg className={styles.trace} aria-hidden="true">
@@ -199,8 +193,6 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
             </li>
         )
     }
-
-    const displayWeekEvents = selectedKey === null
 
   return (
     <main className="pt-16 px-4 lg:p-11 bg-gray-90 h-full overflow-x-hidden">
@@ -332,18 +324,13 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                             {/* Desktop: real chips that open the event straight away. */}
                             <div className="relative z-[1] mt-1 hidden flex-col gap-1 lg:flex">
                             {dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev, i) => {
-                                const tagColour = getTagColour(ev.tags) ?? "#34d399"
-
                                 const chipClass = cn(
                                 "w-full truncate rounded-md border-l-2 px-1.5 pl-4 py-1 text-left text-[11px] font-semibold transition-colors",
-                                !tagColour && (isGoogle(ev) ? "border-emerald-400" : "border-blue-30"),
-                                outside
-                                    ? "bg-gray-80 text-gray-20"
-                                    : "bg-gray-70 text-gray-02",
+                                outside ? "text-gray-20" : "text-gray-02",
                                 )
 
-                                const chipStyle = tagColour ? { borderLeftColor: tagColour, 
-                                    backgroundColor: `color-mix(in srgb, ${tagColour} 15%, transparent)` 
+                                const chipStyle = tagColour(ev) ? { borderLeftColor: tagColour(ev), 
+                                    backgroundColor: `color-mix(in srgb, ${tagColour(ev)} 15%, transparent)` 
                                 } : { borderLeftColor: "border-emerald-400" }
 
                                 return ev.eventId !== null ? (
@@ -456,45 +443,46 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                         )}
                     </div>
                     <div className="w-full text-gray-10 relative p-6 pt-4 overflow-scroll">
-                    <Collapsible title={"Tags"} className="text-sm font-bold">
+                    <Collapsible title={"Tags"} className="text-sm font-bold" titleClassName="leading-6 normal-case tracking-[5%]">
                         {tags.map((i, j) => {
-                        return (
-                            <div
-                                key={j}
-                                className="flex items-center space-x-3"
-                                onClick={(e) => {
-                                    e.stopPropagation()
-                                    if (tagsIndices.includes(j))
-                                    setTagsIndices(tagsIndices.filter((tij) => tij != j))
-                                    else setTagsIndices([...tagsIndices, j])
-                                }}
-                            >
-                                <div
-                                    className={cn(
-                                    tagsIndices.includes(j)
-                                        ? "bg-[#5968E8] border-blue-20"
-                                        : "border-gray-10",
-                                    "w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center",
-                                    )}
-                                >
-                                    {tagsIndices.includes(j) && <Check />}
-                                </div>
-
-                                <p
-                                    className={cn(
-                                    "select-none text-md font-normal normal-case",
-                                    tagsIndices.includes(j) ? "text-gray-02" : "text-gray-10",
-                                    )}
-                                >
-                                    {i}
-                                </p>
-                            </div>
-                        )
+                            return (
+                                <label key={j} className="flex items-center space-x-3">
+                                    <input
+                                        type="checkbox"
+                                        checked={tagsIndices.includes(j)}
+                                        onChange={(e) => {
+                                            e.stopPropagation()
+                                            if (tagsIndices.includes(j))
+                                            setTagsIndices(tagsIndices.filter((tij) => tij != j))
+                                            else setTagsIndices([...tagsIndices, j])
+                                        }}
+                                        className="sr-only"
+                                    />
+                                    <div
+                                        className={cn(
+                                        tagsIndices.includes(j)
+                                            ? "bg-[#5968E8] border-blue-20"
+                                            : "border-gray-10",
+                                        "w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center",
+                                        )}
+                                    >
+                                        {tagsIndices.includes(j) && <Check />}
+                                    </div>
+                                    <p
+                                        className={cn(
+                                        "select-none text-md font-normal normal-case",
+                                        tagsIndices.includes(j) ? "text-gray-02" : "text-gray-10",
+                                        )}
+                                    >
+                                        {i}
+                                    </p>
+                                </label>
+                            )
                         })}
                     </Collapsible>
 
                     <div className="h-7 w-full" />
-                        <Collapsible title={"Date Range"} className="text-sm font-bold">
+                        <Collapsible title={"Date Range"} className="text-sm font-bold" titleClassName="leading-6 normal-case tracking-[5%]">
                             <div className="flex flex-col normal-case">
                                 <label className="font-semibold">Start Date</label>
                                 <DatePicker
