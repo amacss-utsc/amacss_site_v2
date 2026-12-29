@@ -15,9 +15,9 @@ type StateContextType = {
   tagsIndices: number[]
   setTagsIndices: (i: number[]) => void
   startDate: Date | undefined
-  setStartDate: Dispatch<SetStateAction<Date>>
+  setStartDate: Dispatch<SetStateAction<Date | undefined >>
   endDate: Date | undefined
-  setEndDate: Dispatch<SetStateAction<Date>>
+  setEndDate: Dispatch<SetStateAction<Date | undefined >>
 }
 
 const initialContext: StateContextType = {
@@ -45,8 +45,8 @@ export const StateProvider = ({ children }: { children: React.ReactNode }) => {
   const [focusedEvent, setFocusedEvent] = useState<Event | null>(null)
   const [tags, setTags] = useState<string[]>([])
   const [tagsIndices, setTagsIndices] = useState<number[]>([])
-  const [startDate, setStartDate] = useState<Date>()
-  const [endDate, setEndDate] = useState<Date>()
+  const [startDate, setStartDate] = useState<Date | undefined>()
+  const [endDate, setEndDate] = useState<Date | undefined>()
 
   return (
     <StateContext.Provider
