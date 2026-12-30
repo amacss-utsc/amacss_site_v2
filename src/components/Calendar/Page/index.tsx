@@ -424,7 +424,7 @@ export const CalendarPage: FC<CalendarPageProps> = ({ events, month }) => {
                                         onClick={() => setSelectedKey(null)}
                                         className="mb-3 block text-[11px] font-bold uppercase text-[#5968E8] hover:text-white"
                                         >
-                                        Return to this week's view
+                                        Return to this week&apos;s view
                                     </Link>
                                 </div>
 
