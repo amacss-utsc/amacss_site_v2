@@ -77,7 +77,8 @@
     "remark-math": "^6.0.0",
     "sharp": "0.35.5",
     "tailwind-merge": "^2.6.1",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.4.6",
@@ -109,7 +110,7 @@
       "happy-dom": "^21.0.4",
       "katex": "^0.19.1",
       "postcss-selector-parser@6": "^6.1.5",
-      "minimatch@>=7 <11.0.10": "^11.0.10",
+      "minimatch@>=7 <11.0.25": "^11.0.25",
       "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0",
       "ws@>=8.0.0 <8.23.0": "^8.23.0",
       "@esbuild-kit/core-utils>esbuild": "^0.28.2"
