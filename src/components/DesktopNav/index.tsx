@@ -60,7 +60,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
   )
     return null
 
-  const showsFilters = pathname === "/events" || pathname === "/calendar"
+  const showsFilters = pathname === "/calendar"
 
   if (!showsFilters && !pathname.startsWith("/courses/"))
     return (
