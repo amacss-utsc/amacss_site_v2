@@ -112,7 +112,8 @@
       "postcss-selector-parser@6": "^6.1.5",
       "minimatch@>=7 <11.0.25": "^11.0.25",
       "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0",
-      "ws@>=8.0.0 <8.23.0": "^8.23.0",
+      "ws@>=8.0.0 <8.23.4": "^8.23.4",
+      "js-yaml@>=4.0.0 <4.3.3": "^4.3.3",
       "@esbuild-kit/core-utils>esbuild": "^0.28.2"
     },
     "patchedDependencies": {
