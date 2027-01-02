@@ -52,6 +52,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
   }, [tags, cTags, setTags])
 
   if (
+    pathname === "/" ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/forgot-password" ||
@@ -59,7 +60,7 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
   )
     return null
 
-  const showsFilters = pathname === "/events" || pathname === "/calendar"
+  const showsFilters = pathname === "/calendar"
 
   if (!showsFilters && !pathname.startsWith("/courses/"))
     return (
@@ -143,79 +144,6 @@ export const DesktopSidebar: FC<Props> = ({ events, tags }) => {
               })}
             </Splide>
           )}
-        </div>
-      </nav>
-    )
-  else if (showsFilters)
-    return (
-      <nav className="min-w-[242px] hidden lg:flex lg:items-center lg:flex-col bg-gray-80 pt-[18.5px]">
-        <Link href="/">
-          <Logo
-            fill={colors.gray["02"]}
-            width={200}
-            height={30.25}
-            className="min-h-[31px] mb-9"
-          />
-        </Link>
-
-        <div className="w-full text-gray-10 relative p-6 pt-4 overflow-scroll">
-          <h2 className="font-semibold text-gray-02">Filter</h2>
-          <div className="bg-gray-02 h-[2px] rounded-[2px] w-full my-3.5" />
-          <Collapsible title={"Tags"} className="">
-            {tags.map((i, j) => {
-              return (
-                <div
-                  key={j}
-                  className="flex items-center space-x-2"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    if (tagsIndices.includes(j))
-                      setTagsIndices(tagsIndices.filter((tij) => tij != j))
-                    else setTagsIndices([...tagsIndices, j])
-                  }}
-                >
-                  <div
-                    className={cn(
-                      tagsIndices.includes(j)
-                        ? "bg-blue-20 border-blue-20"
-                        : "border-gray-10",
-                      "w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center",
-                    )}
-                  >
-                    {tagsIndices.includes(j) && <Check />}
-                  </div>
-
-                  <p
-                    className={cn(
-                      "select-none text-lg font-normal normal-case",
-                      tagsIndices.includes(j) ? "text-gray-02" : "text-gray-10",
-                    )}
-                  >
-                    {i}
-                  </p>
-                </div>
-              )
-            })}
-          </Collapsible>
-
-          <div className="h-7 w-full" />
-
-          <Collapsible title={"Date Range"}>
-            <div className="flex flex-col normal-case">
-              <label>Start Date</label>
-              <DatePicker
-                className="bg-gray-80 hover:bg-gray-80 w-full"
-                fDate={startDate || new Date()}
-                fsetDateAction={setStartDate}
-              />
-              <label>End Date</label>
-              <DatePicker
-                className="bg-gray-80 hover:bg-gray-80 w-full"
-                fDate={endDate || new Date()}
-                fsetDateAction={setEndDate}
-              />
-            </div>
-          </Collapsible>
         </div>
       </nav>
     )

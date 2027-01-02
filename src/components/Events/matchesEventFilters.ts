@@ -1,4 +1,5 @@
 import { Event } from "@/payload-types"
+import { endOfDay, startOfDay } from "date-fns"
 
 type EventFilters = {
   tags: string[]
@@ -13,11 +14,10 @@ export const matchesDateAndTags = (
   tagNames: (string | null)[],
   { tags, tagsIndices, startDate, endDate }: EventFilters,
 ): boolean => {
-  const dF =
-    (!startDate && !endDate) ||
-    (startDate && !endDate && date >= startDate) ||
-    (!startDate && endDate && date <= endDate) ||
-    (startDate && endDate && date >= startDate && date <= endDate)
+  const from = startDate && startOfDay(startDate)
+  const to = endDate && endOfDay(endDate)
+
+  const dF = (!from || date >= from) && (!to || date <= to)
 
   const tF =
     tagsIndices.length === 0 ||

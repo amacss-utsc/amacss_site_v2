@@ -1,0 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal-wordmark 1.2s ease-out both;
+  }
+}
+
+@keyframes reveal-wordmark {
+  0%, 25% {
+    clip-path: inset(0 82% 0 0);
+  }
+
+  100% {
+    clip-path: inset(0);
+  }
+}

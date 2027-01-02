@@ -47,6 +47,9 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         bob: 'bob 2s ease-in-out infinite',
+        // Timings from the Figma Motion timeline "AMACSS — centered A + domino letter roll"
+        'domino-slide': 'domino-slide 0.75s cubic-bezier(0.42, 0, 0.58, 1) 0.45s both',
+        'domino-roll': 'domino-roll 0.85s cubic-bezier(0, 0, 0.58, 1) both',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -106,6 +109,14 @@ export default {
         bob: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-10px)' },
+        },
+        'domino-slide': {
+          from: { transform: 'translateX(var(--domino-from))' },
+          to: { transform: 'translateX(0)' },
+        },
+        'domino-roll': {
+          from: { transform: 'translateY(100%)' },
+          to: { transform: 'translateY(0)' },
         },
       },
       transitionProperty: {

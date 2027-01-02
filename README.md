@@ -1,5 +1,8 @@
 # AMACSS website
 
+> **Web redesign in progress.** Target `web-redesign` for all redesign pull
+> requests. Once the redesign is complete, merge `web-redesign` into `main`.
+
 AMACSS's website uses Next.js, TypeScript, Payload CMS, PostgreSQL, and Supabase.
 Payload manages events, resources, and registrations. Supabase provides member
 accounts and points. Team content is maintained in code.
